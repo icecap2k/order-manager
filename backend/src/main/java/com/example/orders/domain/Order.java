@@ -30,6 +30,10 @@ public class Order {
         return id;
     }
 
+    public Currency currency() {
+        return currency;
+    }
+
     public OrderStatus status() {
         return status;
     }

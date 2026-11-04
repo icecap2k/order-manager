@@ -25,6 +25,7 @@ class OrderTest {
     @Test
     void newOrderIsCreatedAndEmpty() {
         assertThat(order.id()).isNotNull();
+        assertThat(order.currency()).isEqualTo(EUR);
         assertThat(order.status()).isEqualTo(OrderStatus.CREATED);
         assertThat(order.lines()).isEmpty();
         assertThat(order.total()).isEqualTo(Money.zero(EUR));
