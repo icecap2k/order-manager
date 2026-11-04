@@ -10,6 +10,7 @@ import com.example.orders.domain.Order;
 import com.example.orders.infrastructure.web.dto.AddLineRequest;
 import com.example.orders.infrastructure.web.dto.CreateOrderRequest;
 import com.example.orders.infrastructure.web.dto.OrderResponse;
+import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.Currency;
 import java.util.List;
@@ -50,7 +51,7 @@ public class OrderController {
     }
 
     @PostMapping
-    public ResponseEntity<OrderResponse> create(@RequestBody CreateOrderRequest request) {
+    public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) {
         Order order = createOrder.execute(Currency.getInstance(request.currency()));
         return ResponseEntity.created(URI.create("/orders/" + order.id())).body(OrderMapper.toResponse(order));
     }
@@ -66,7 +67,7 @@ public class OrderController {
     }
 
     @PostMapping("/{id}/lines")
-    public OrderResponse addLine(@PathVariable UUID id, @RequestBody AddLineRequest request) {
+    public OrderResponse addLine(@PathVariable UUID id, @Valid @RequestBody AddLineRequest request) {
         return OrderMapper.toResponse(addLineToOrder.execute(id, OrderMapper.toDomain(request)));
     }
 
