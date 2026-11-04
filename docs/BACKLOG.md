@@ -22,11 +22,11 @@ Estado: ✅ hecho · 🔄 en curso · ⬜ pendiente
 - ✅ T2.3 `InMemoryOrderRepository`
 
 ## Épica 3 – API REST
-- ⬜ T3.1 Controller + DTOs + mapper
-- ⬜ T3.2 Wiring `@Configuration`, perfiles
-- ⬜ T3.3 Bean Validation + `@ControllerAdvice` (ProblemDetail)
-- ⬜ T3.4 `@WebMvcTest` + `@SpringBootTest`
-- ⬜ T3.5 OpenAPI (springdoc)
+- ✅ T3.1 Controller + DTOs + mapper
+- ✅ T3.2 Wiring `@Configuration`, perfiles
+- ✅ T3.3 Bean Validation + `@ControllerAdvice` (ProblemDetail)
+- ✅ T3.4 `@WebMvcTest` + `@SpringBootTest`
+- ✅ T3.5 OpenAPI (springdoc)
 
 ## Épica 4 – Persistencia
 - ⬜ T4.1 JPA + H2, adaptador `JpaOrderRepository`
