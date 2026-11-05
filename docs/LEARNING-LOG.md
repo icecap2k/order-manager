@@ -40,4 +40,16 @@
 - N+1: cargar N órdenes y tocar sus líneas lazy = 1 + N consultas. `@EntityGraph(attributePaths = "lines")` lo reduce a 1. Se mide con `Statistics.getPrepareStatementCount()` de Hibernate; quitando el EntityGraph el test pasa de 1 a 4 consultas.
 - `@DataJpaTest` = solo JPA + H2, cada test en una transacción con rollback. Hay que hacer `flush()` + `clear()` para que la siguiente lectura vaya de verdad a la BD y no a la caché de primer nivel.
 - JaCoCo: el único código sin cubrir es el `main()` de `OrdersApplication`. 100 % en dominio (líneas y ramas).
-- Pendiente T4.3: Testcontainers + Postgres + docker-compose; necesita Docker en marcha.
+
+
+### Épica 4 – Postgres real (T4.3)
+- Dos formas de usar Postgres: `docker compose up -d` + `./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres` (la app real), y Testcontainers (un Postgres desechable por clase de test).
+- `spring.profiles.group.postgres=jpa`: activar `postgres` activa también `jpa`, así basta un solo flag. `application-postgres.properties` solo contiene la conexión.
+- Verificado a mano: crear y confirmar una orden, parar la app, arrancarla de nuevo y la orden sigue ahí (con el perfil `memory` se perdería).
+- Los tests de Postgres **heredan** los de H2 (`PostgresJpaOrderRepositoryTest extends JpaOrderRepositoryTest`): mismo contrato, otra base de datos. `@ServiceConnection` conecta el contenedor al DataSource sin escribir URLs.
+- `@Testcontainers(disabledWithoutDocker = true)`: sin Docker se saltan y el build sigue verde. Peligro: un verde con `Skipped: 12` no ha probado nada. Mirar siempre ese número.
+- Rancher Desktop: Testcontainers solo lo encuentra con las dos variables (probado: con solo `DOCKER_HOST` se saltan los 12 tests):
+  `export DOCKER_HOST=unix://$HOME/.rd/docker.sock TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`
+- Rancher reenvía los puertos al Mac con ~3 s de retraso, y el log "ready" de Postgres sale antes. Solución: `Wait.forListeningPort()` (comprueba el puerto desde fuera) en `PostgresContainers`.
+- `ddl-auto=create-drop` en tests con contenedor: al cerrar la JVM Hibernate intenta borrar las tablas con el contenedor ya parado y Hikari espera su `connectionTimeout` (30 s). Con `create` desaparece (suite de 44 s a 15 s).
+- Incidente de entorno: Rancher no arrancaba por un `lima/0/vz.pid` obsoleto cuyo PID había reutilizado otro proceso; se arregló borrando ese archivo.
