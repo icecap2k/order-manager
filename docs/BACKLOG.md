@@ -29,10 +29,10 @@ Estado: ✅ hecho · 🔄 en curso · ⬜ pendiente
 - ✅ T3.5 OpenAPI (springdoc)
 
 ## Épica 4 – Persistencia
-- ⬜ T4.1 JPA + H2, adaptador `JpaOrderRepository`
-- ⬜ T4.2 `@DataJpaTest`, N+1
+- ✅ T4.1 JPA + H2, adaptador `JpaOrderRepository`
+- ✅ T4.2 `@DataJpaTest`, N+1
 - ⬜ T4.3 Testcontainers + Postgres + docker-compose
-- ⬜ T4.4 JaCoCo
+- ✅ T4.4 JaCoCo (informe en `target/site/jacoco`, mínimo 90 % de líneas en `./mvnw verify`)
 
 ## Futuro
 E5 Python/FastAPI · E6 Angular · E7 Integración y Docker Compose

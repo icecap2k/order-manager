@@ -31,3 +31,13 @@
 - `@WebMvcTest` carga solo la capa web (rápido, casos de uso con `@MockitoBean`); `@SpringBootTest` + `@AutoConfigureMockMvc` carga todo. En Boot 4 estas anotaciones viven en `org.springframework.boot.webmvc.test.autoconfigure`.
 - springdoc 3.x para Spring Boot 4; Swagger UI en `/swagger-ui`, JSON en `/v3/api-docs`.
 - Los tests con MockMvc no levantan servidor real: conviene probar también con `curl` contra `spring-boot:run`.
+
+### Épica 4 – Persistencia (T4.1, T4.2, T4.4)
+- El dominio no lleva anotaciones JPA: `OrderEntity`/`OrderLineEntity` son un modelo de persistencia aparte (como los DTOs) y `JpaOrderRepository` traduce en ambos sentidos.
+- `Order.restore(...)` reconstruye una orden existente. Pasa las líneas por `addLine` mientras está en CREATED y fija el estado al final: los datos de la BD cumplen las mismas reglas que los nuevos.
+- Con BD, `findById` devuelve un objeto nuevo: si no llamas a `save` tras modificar, el cambio se pierde (por eso los casos de uso siempre guardan).
+- Se cambia de adaptador con el perfil: `spring.profiles.active=jpa` (el `default=memory` solo vale si no hay ninguno activo). `JpaOrderApiIntegrationTest` hereda los tests e2e y los repite contra JPA.
+- N+1: cargar N órdenes y tocar sus líneas lazy = 1 + N consultas. `@EntityGraph(attributePaths = "lines")` lo reduce a 1. Se mide con `Statistics.getPrepareStatementCount()` de Hibernate; quitando el EntityGraph el test pasa de 1 a 4 consultas.
+- `@DataJpaTest` = solo JPA + H2, cada test en una transacción con rollback. Hay que hacer `flush()` + `clear()` para que la siguiente lectura vaya de verdad a la BD y no a la caché de primer nivel.
+- JaCoCo: el único código sin cubrir es el `main()` de `OrdersApplication`. 100 % en dominio (líneas y ramas).
+- Pendiente T4.3: Testcontainers + Postgres + docker-compose; necesita Docker en marcha.
