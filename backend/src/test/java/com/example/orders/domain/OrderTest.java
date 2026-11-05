@@ -137,4 +137,37 @@ class OrderTest {
         shipped.ship();
         assertThatThrownBy(shipped::cancel).isInstanceOf(DomainException.class);
     }
+
+    @Test
+    void restoreRebuildsAnOrderWithItsStoredIdLinesAndStatus() {
+        var id = java.util.UUID.randomUUID();
+
+        var restored = Order.restore(id, EUR, java.util.List.of(line("A", 2, "10.00")), OrderStatus.SHIPPED);
+
+        assertThat(restored.id()).isEqualTo(id);
+        assertThat(restored.currency()).isEqualTo(EUR);
+        assertThat(restored.status()).isEqualTo(OrderStatus.SHIPPED);
+        assertThat(restored.total()).isEqualTo(Money.of("20.00", "EUR"));
+    }
+
+    @Test
+    void restoredOrderStillEnforcesTheRules() {
+        var restored = Order.restore(java.util.UUID.randomUUID(), EUR, java.util.List.of(line("A", 1, "1")), OrderStatus.CONFIRMED);
+
+        assertThatThrownBy(() -> restored.addLine(line("B", 1, "1"))).isInstanceOf(DomainException.class);
+        restored.ship();
+        assertThat(restored.status()).isEqualTo(OrderStatus.SHIPPED);
+    }
+
+    @Test
+    void restoreRejectsInconsistentData() {
+        var id = java.util.UUID.randomUUID();
+        var duplicated = java.util.List.of(line("A", 1, "1"), line("A", 2, "1"));
+        var usd = java.util.List.of(new OrderLine("A", 1, Money.of("1", "USD")));
+
+        assertThatThrownBy(() -> Order.restore(id, EUR, duplicated, OrderStatus.CREATED))
+                .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> Order.restore(id, EUR, usd, OrderStatus.CREATED))
+                .isInstanceOf(DomainException.class);
+    }
 }

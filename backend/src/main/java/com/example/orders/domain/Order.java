@@ -26,6 +26,17 @@ public class Order {
         return new Order(UUID.randomUUID(), currency);
     }
 
+    /**
+     * Rebuilds an order that already exists (e.g. loaded from storage). Lines go through addLine while the
+     * order is still CREATED, so stored data is held to the same rules as new data; the status is set last.
+     */
+    public static Order restore(UUID id, Currency currency, List<OrderLine> lines, OrderStatus status) {
+        Order order = new Order(id, currency);
+        lines.forEach(order::addLine);
+        order.status = Objects.requireNonNull(status, "status");
+        return order;
+    }
+
     public UUID id() {
         return id;
     }

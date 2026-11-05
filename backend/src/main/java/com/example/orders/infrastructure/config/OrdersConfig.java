@@ -8,6 +8,8 @@ import com.example.orders.application.GetOrder;
 import com.example.orders.application.ListOrders;
 import com.example.orders.application.port.OrderRepository;
 import com.example.orders.infrastructure.InMemoryOrderRepository;
+import com.example.orders.infrastructure.persistence.JpaOrderRepository;
+import com.example.orders.infrastructure.persistence.SpringDataOrderRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -23,6 +25,12 @@ public class OrdersConfig {
     @Profile("memory")
     OrderRepository inMemoryOrderRepository() {
         return new InMemoryOrderRepository();
+    }
+
+    @Bean
+    @Profile("jpa")
+    OrderRepository jpaOrderRepository(SpringDataOrderRepository jpa) {
+        return new JpaOrderRepository(jpa);
     }
 
     @Bean
