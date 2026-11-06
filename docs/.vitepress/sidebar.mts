@@ -19,6 +19,17 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
+    text: '2 · Dominio con TDD',
+    items: [
+      { text: 'TDD en la práctica', link: '/guide/dominio/tdd-en-la-practica' },
+      { text: 'Money', link: '/guide/dominio/money' },
+      { text: 'OrderLine', link: '/guide/dominio/order-line' },
+      { text: 'OrderStatus', link: '/guide/dominio/order-status' },
+      { text: 'Order y DomainException', link: '/guide/dominio/order' },
+      { text: 'Los tests del dominio', link: '/guide/dominio/tests-del-dominio' }
+    ]
+  },
+  {
     text: 'Apéndices',
     items: [
       { text: 'Plan del proyecto', link: '/BACKLOG' },

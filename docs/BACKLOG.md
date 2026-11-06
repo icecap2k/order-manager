@@ -37,7 +37,7 @@ Estado: ✅ hecho · 🔄 en curso · ⬜ pendiente
 ## Épica D – Guía web (VitePress en `docs/`)
 - ✅ D.1 Andamiaje: VitePress, código incrustado desde los ficheros reales, Mermaid, `docs:check`
 - ✅ D.2 Capítulos 0 y 1: introducción y proyecto (`pom.xml`, configuración)
-- ⬜ D.3 Capítulo 2: dominio con TDD
+- ✅ D.3 Capítulo 2: dominio con TDD (6 páginas)
 - ⬜ D.4 Capítulo 3: casos de uso
 - ⬜ D.5 Capítulo 4: API REST
 - ⬜ D.6 Capítulo 5: persistencia
