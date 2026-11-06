@@ -106,12 +106,13 @@ La mayoría de las clases nacieron con **TDD** (*Test-Driven Development*): prim
 Seguimos el orden en que se construyó el proyecto:
 
 0. **Introducción** (estás aquí).
-1. **El proyecto:** carpetas, `pom.xml` y configuración.
-2. **Dominio con TDD:** `Money`, `OrderLine`, `OrderStatus`, `Order`.
-3. **Casos de uso:** puertos, adaptadores y Mockito.
-4. **API REST:** controller, DTOs, validación y errores.
-5. **Persistencia:** JPA, el problema N+1, Postgres y Testcontainers.
-6. **Refactor de paquetes** y apéndices (glosario, incidentes y lecciones).
+1. [**El proyecto**](/guide/proyecto/estructura): carpetas, `pom.xml` y configuración.
+2. [**Dominio con TDD**](/guide/dominio/tdd-en-la-practica): `Money`, `OrderLine`, `OrderStatus`, `Order`.
+3. [**Casos de uso**](/guide/casos-de-uso/puertos-y-adaptadores): puertos, adaptadores y Mockito.
+4. [**API REST**](/guide/api/dtos-y-mapper): controller, DTOs, validación y errores.
+5. [**Persistencia**](/guide/persistencia/entidades-jpa): JPA, el problema N+1, Postgres y Testcontainers.
+6. [**Refactor de paquetes**](/guide/refactor/paquetes): cómo se reorganizó el proyecto sin romperlo.
+7. **Apéndices:** el [glosario](/guide/apendices/glosario), los [incidentes y lecciones](/guide/apendices/incidentes) y las [preguntas de repaso](/guide/apendices/preguntas-de-repaso).
 
 ## Para comprobar lo que has entendido
 

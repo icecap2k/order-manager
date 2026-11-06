@@ -71,7 +71,7 @@ En TypeScript acostumbras a comparar con `===` y funciona para cadenas y número
 
 ## Glosario mínimo de DDD
 
-No hace falta memorizarlo: cada término se explica con código cuando aparece.
+No hace falta memorizarlo: cada término se explica con código cuando aparece. Y si en algún momento te falta una palabra, el [glosario](/guide/apendices/glosario) las reúne todas, con su equivalente en TypeScript.
 
 | Término | En una frase | Dónde lo verás |
 |---|---|---|

@@ -61,8 +61,15 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
+    text: '6 · Refactor de paquetes',
+    items: [{ text: 'De com.example a una estructura real', link: '/guide/refactor/paquetes' }]
+  },
+  {
     text: 'Apéndices',
     items: [
+      { text: 'Glosario Java ↔ TypeScript', link: '/guide/apendices/glosario' },
+      { text: 'Incidentes y lecciones', link: '/guide/apendices/incidentes' },
+      { text: 'Preguntas de repaso', link: '/guide/apendices/preguntas-de-repaso' },
       { text: 'Plan del proyecto', link: '/BACKLOG' },
       { text: 'Diario de aprendizaje', link: '/LEARNING-LOG' }
     ]

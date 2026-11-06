@@ -41,7 +41,7 @@ Estado: ✅ hecho · 🔄 en curso · ⬜ pendiente
 - ✅ D.4 Capítulo 3: casos de uso (4 páginas)
 - ✅ D.5 Capítulo 4: API REST (6 páginas)
 - ✅ D.6 Capítulo 5: persistencia (6 páginas)
-- ⬜ D.7 Capítulo 6 (refactor de paquetes) y apéndices
+- ✅ D.7 Capítulo 6 (refactor de paquetes) y apéndices (glosario, incidentes, preguntas de repaso)
 
 ## Futuro
 E5 Python/FastAPI · E6 Angular · E7 Integración y Docker Compose

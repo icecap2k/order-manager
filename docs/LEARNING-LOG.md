@@ -78,3 +78,8 @@ com.plainconcepts.orders
 - Los dos adaptadores del mismo puerto (`jpa`, `memory`) viven al mismo nivel; antes el de memoria estaba suelto.
 - Los tests replican exactamente la estructura de `main` (mismos paquetes).
 - Variantes habituales que NO hemos usado por tamaño: `application.order` / `domain.customer`... al tener varios agregados; nombrar `adapter.in.web` / `adapter.out.persistence` (hexagonal estricto); o poner la interfaz del repositorio en `domain` (DDD clásico) en vez de en `application` (hexagonal). Son convenciones de equipo: conviene preguntar cuál se usa.
+
+### Guía web (docs/)
+- La guía didáctica del proyecto vive en `docs/` (VitePress): `cd docs && npm install && npm run docs:dev` → http://localhost:5173. Explica cada fichero de producción línea a línea, con respuestas HTTP, SQL y salidas de `psql` capturadas de la aplicación real.
+- El código no se copia: se lee de los ficheros reales con `<<< @/../backend/...#L13-L18{14,16}`. `npm run docs:check -- --strict` falla si algún tramo deja de existir o si queda código de producción sin mostrar (ahora: 100 %).
+- Estructura: introducción, proyecto, dominio, casos de uso, API REST, persistencia, refactor de paquetes y apéndices (glosario, incidentes, preguntas de repaso).
