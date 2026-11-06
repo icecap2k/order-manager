@@ -50,6 +50,17 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
+    text: '5 · Persistencia',
+    items: [
+      { text: 'Las entidades JPA', link: '/guide/persistencia/entidades-jpa' },
+      { text: 'Spring Data y el adaptador', link: '/guide/persistencia/spring-data-y-adaptador' },
+      { text: 'El problema N+1', link: '/guide/persistencia/n-mas-1' },
+      { text: 'Tests y Testcontainers', link: '/guide/persistencia/tests-jpa-y-testcontainers' },
+      { text: 'PostgreSQL y docker-compose', link: '/guide/persistencia/postgres-y-compose' },
+      { text: 'Cobertura con JaCoCo', link: '/guide/persistencia/jacoco' }
+    ]
+  },
+  {
     text: 'Apéndices',
     items: [
       { text: 'Plan del proyecto', link: '/BACKLOG' },

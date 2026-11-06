@@ -94,7 +94,7 @@ Edita `Order.java` con uno de esos cambios, ejecuta `./mvnw test -Dtest=OrderTes
 
 ## Cobertura: qué dice y qué no
 
-JaCoCo mide el dominio al **100 %**: todas las líneas (64 de 64 en `domain.order` y 20 de 20 en `domain.shared`) y todas las ramas (31 de 31 y 6 de 6) se ejecutan en algún test. Es una buena señal, pero no significa "probado todo":
+JaCoCo mide el dominio al **100 %**: todas las líneas (64 de 64 en `domain.order` y 19 de 19 en `domain.shared`) y todas las ramas (31 de 31 y 6 de 6) se ejecutan en algún test. Es una buena señal, pero no significa "probado todo":
 
 ::: warning Cobertura no es comprobación
 Cubierto quiere decir que un test **ejecutó** la línea, no que comprobara su resultado. Por ejemplo, ningún test pasa `null` como `id` o como moneda: la llamada a `Objects.requireNonNull` del constructor se ejecuta siempre, pero nunca falla, así que nada demuestra que proteja. Y `restore` no impide un pedido `CONFIRMED` sin líneas. Los huecos reales se encuentran pensando en qué puede ir mal, no mirando el porcentaje.
