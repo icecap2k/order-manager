@@ -30,6 +30,15 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
+    text: '3 · Casos de uso',
+    items: [
+      { text: 'Puertos y adaptadores', link: '/guide/casos-de-uso/puertos-y-adaptadores' },
+      { text: 'Los seis casos de uso', link: '/guide/casos-de-uso/casos-de-uso' },
+      { text: 'El repositorio en memoria', link: '/guide/casos-de-uso/repositorio-en-memoria' },
+      { text: 'Mockito', link: '/guide/casos-de-uso/mockito' }
+    ]
+  },
+  {
     text: 'Apéndices',
     items: [
       { text: 'Plan del proyecto', link: '/BACKLOG' },
