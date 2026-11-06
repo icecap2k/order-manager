@@ -1,6 +1,7 @@
 package com.plainconcepts.orders.infrastructure.web;
 
 import com.plainconcepts.orders.application.AddLineToOrder;
+import com.plainconcepts.orders.application.AssessOrderRisk;
 import com.plainconcepts.orders.application.CancelOrder;
 import com.plainconcepts.orders.application.ConfirmOrder;
 import com.plainconcepts.orders.application.CreateOrder;
@@ -10,6 +11,7 @@ import com.plainconcepts.orders.domain.order.Order;
 import com.plainconcepts.orders.infrastructure.web.dto.AddLineRequest;
 import com.plainconcepts.orders.infrastructure.web.dto.CreateOrderRequest;
 import com.plainconcepts.orders.infrastructure.web.dto.OrderResponse;
+import com.plainconcepts.orders.infrastructure.web.dto.RiskResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.Currency;
@@ -34,6 +36,7 @@ public class OrderController {
     private final CancelOrder cancelOrder;
     private final GetOrder getOrder;
     private final ListOrders listOrders;
+    private final AssessOrderRisk assessOrderRisk;
 
     public OrderController(
             CreateOrder createOrder,
@@ -41,13 +44,15 @@ public class OrderController {
             ConfirmOrder confirmOrder,
             CancelOrder cancelOrder,
             GetOrder getOrder,
-            ListOrders listOrders) {
+            ListOrders listOrders,
+            AssessOrderRisk assessOrderRisk) {
         this.createOrder = createOrder;
         this.addLineToOrder = addLineToOrder;
         this.confirmOrder = confirmOrder;
         this.cancelOrder = cancelOrder;
         this.getOrder = getOrder;
         this.listOrders = listOrders;
+        this.assessOrderRisk = assessOrderRisk;
     }
 
     @PostMapping
@@ -79,5 +84,10 @@ public class OrderController {
     @PostMapping("/{id}/cancel")
     public OrderResponse cancel(@PathVariable UUID id) {
         return OrderMapper.toResponse(cancelOrder.execute(id));
+    }
+
+    @GetMapping("/{id}/risk")
+    public RiskResponse risk(@PathVariable UUID id) {
+        return RiskResponse.from(assessOrderRisk.execute(id));
     }
 }

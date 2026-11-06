@@ -1,6 +1,7 @@
 package com.plainconcepts.orders.infrastructure.web;
 
 import com.plainconcepts.orders.application.OrderNotFoundException;
+import com.plainconcepts.orders.application.port.RiskServiceUnavailableException;
 import com.plainconcepts.orders.domain.shared.DomainException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -19,6 +20,11 @@ class ApiExceptionHandler {
     @ExceptionHandler(OrderNotFoundException.class)
     ProblemDetail notFound(OrderNotFoundException ex) {
         return problem(HttpStatus.NOT_FOUND, "Order not found", ex.getMessage());
+    }
+
+    @ExceptionHandler(RiskServiceUnavailableException.class)
+    ProblemDetail riskUnavailable(RiskServiceUnavailableException ex) {
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, "Risk service unavailable", "the risk service is not responding");
     }
 
     /** A valid request that the current order state does not allow (e.g. confirm an empty order). */

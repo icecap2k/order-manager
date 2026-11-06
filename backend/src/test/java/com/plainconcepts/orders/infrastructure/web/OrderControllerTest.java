@@ -8,6 +8,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.plainconcepts.orders.application.AddLineToOrder;
+import com.plainconcepts.orders.application.AssessOrderRisk;
+import com.plainconcepts.orders.application.port.RiskAssessor;
+import com.plainconcepts.orders.application.port.RiskServiceUnavailableException;
 import com.plainconcepts.orders.application.CancelOrder;
 import com.plainconcepts.orders.application.ConfirmOrder;
 import com.plainconcepts.orders.application.CreateOrder;
@@ -54,6 +57,9 @@ class OrderControllerTest {
 
     @MockitoBean
     ListOrders listOrders;
+
+    @MockitoBean
+    AssessOrderRisk assessOrderRisk;
 
     @Test
     void createReturns201WithLocationAndBody() throws Exception {
@@ -141,5 +147,36 @@ class OrderControllerTest {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("Business rule violated"))
                 .andExpect(jsonPath("$.detail").value("cannot confirm an empty order"));
+    }
+
+    @Test
+    void riskReturnsAssessment() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(assessOrderRisk.execute(id))
+                .thenReturn(new RiskAssessor.Assessment(70, RiskAssessor.Level.HIGH, List.of("total >= 10000")));
+
+        mvc.perform(get("/orders/" + id + "/risk"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.score").value(70))
+                .andExpect(jsonPath("$.level").value("HIGH"))
+                .andExpect(jsonPath("$.reasons[0]").value("total >= 10000"));
+    }
+
+    @Test
+    void riskReturns404ForUnknownOrder() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(assessOrderRisk.execute(id)).thenThrow(new OrderNotFoundException(id));
+
+        mvc.perform(get("/orders/" + id + "/risk")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void riskReturns503WhenServiceIsDown() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(assessOrderRisk.execute(id)).thenThrow(new RiskServiceUnavailableException("down", null));
+
+        mvc.perform(get("/orders/" + id + "/risk"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.title").value("Risk service unavailable"));
     }
 }
