@@ -1,0 +1,21 @@
+package com.plainconcepts.orders.application;
+
+import com.plainconcepts.orders.application.port.OrderRepository;
+import com.plainconcepts.orders.domain.order.Order;
+import java.util.UUID;
+
+public class CancelOrder {
+
+    private final OrderRepository repository;
+
+    public CancelOrder(OrderRepository repository) {
+        this.repository = repository;
+    }
+
+    public Order execute(UUID orderId) {
+        Order order = repository.findById(orderId).orElseThrow(() -> new OrderNotFoundException(orderId));
+        order.cancel();
+        repository.save(order);
+        return order;
+    }
+}

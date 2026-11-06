@@ -53,3 +53,28 @@
 - Rancher reenvía los puertos al Mac con ~3 s de retraso, y el log "ready" de Postgres sale antes. Solución: `Wait.forListeningPort()` (comprueba el puerto desde fuera) en `PostgresContainers`.
 - `ddl-auto=create-drop` en tests con contenedor: al cerrar la JVM Hibernate intenta borrar las tablas con el contenedor ya parado y Hikari espera su `connectionTimeout` (30 s). Con `create` desaparece (suite de 44 s a 15 s).
 - Incidente de entorno: Rancher no arrancaba por un `lima/0/vz.pid` obsoleto cuyo PID había reutilizado otro proceso; se arregló borrando ese archivo.
+
+### Estructura de paquetes (refactor tras la Épica 4)
+- Convención Java: `groupId` = dominio de la organización al revés (`com.plainconcepts`), y el paquete base = groupId + contexto (`com.plainconcepts.orders`). `com.example` es solo el relleno de Spring Initializr.
+- Cada carpeta dentro de `src/main/java` es un paquete: el `package` de cada archivo debe coincidir con su ruta, y por eso un renombrado toca todos los archivos.
+
+```
+com.plainconcepts.orders
+├── OrdersApplication              (raíz del escaneo de Spring: todo lo demás cuelga de aquí)
+├── domain
+│   ├── order                      agregado: Order, OrderLine, OrderStatus
+│   └── shared                     piezas genéricas: Money, DomainException
+├── application                    casos de uso + OrderNotFoundException
+│   └── port                       OrderRepository (puerto de salida)
+└── infrastructure
+    ├── web (+ dto)                adaptador de entrada: controller, mapper, errores
+    ├── persistence
+    │   ├── jpa                    adaptador JPA: entidades, Spring Data, JpaOrderRepository
+    │   └── memory                 adaptador en memoria
+    └── config                     OrdersConfig (cableado), OpenApiConfig
+```
+
+- `domain.order` agrupa lo que forma el agregado; `domain.shared` es lo reutilizable entre agregados (en DDD, "shared kernel"). Las clases que antes compartían paquete sin importarse (`Order` ↔ `Money`/`DomainException`) ahora se importan de forma explícita.
+- Los dos adaptadores del mismo puerto (`jpa`, `memory`) viven al mismo nivel; antes el de memoria estaba suelto.
+- Los tests replican exactamente la estructura de `main` (mismos paquetes).
+- Variantes habituales que NO hemos usado por tamaño: `application.order` / `domain.customer`... al tener varios agregados; nombrar `adapter.in.web` / `adapter.out.persistence` (hexagonal estricto); o poner la interfaz del repositorio en `domain` (DDD clásico) en vez de en `application` (hexagonal). Son convenciones de equipo: conviene preguntar cuál se usa.
