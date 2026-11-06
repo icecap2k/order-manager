@@ -1,0 +1,18 @@
+/* Cabecera sobre cada tramo de código incrustado: fichero y líneas */
+.code-caption {
+  margin: 20px 0 0 !important;
+  padding: 6px 12px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-bottom: none;
+  border-radius: 8px 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.code-caption + div[class*='language-'] {
+  margin-top: 0 !important;
+  border-radius: 0 0 8px 8px;
+}

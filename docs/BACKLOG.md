@@ -34,5 +34,14 @@ Estado: ✅ hecho · 🔄 en curso · ⬜ pendiente
 - ✅ T4.3 Testcontainers + Postgres + docker-compose (perfil `postgres`; ver LEARNING-LOG para Rancher Desktop)
 - ✅ T4.4 JaCoCo (informe en `target/site/jacoco`, mínimo 90 % de líneas en `./mvnw verify`)
 
+## Épica D – Guía web (VitePress en `docs/`)
+- ✅ D.1 Andamiaje: VitePress, código incrustado desde los ficheros reales, Mermaid, `docs:check`
+- ✅ D.2 Capítulos 0 y 1: introducción y proyecto (`pom.xml`, configuración)
+- ⬜ D.3 Capítulo 2: dominio con TDD
+- ⬜ D.4 Capítulo 3: casos de uso
+- ⬜ D.5 Capítulo 4: API REST
+- ⬜ D.6 Capítulo 5: persistencia
+- ⬜ D.7 Capítulo 6 (refactor de paquetes) y apéndices
+
 ## Futuro
 E5 Python/FastAPI · E6 Angular · E7 Integración y Docker Compose
