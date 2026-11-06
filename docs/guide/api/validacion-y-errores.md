@@ -100,20 +100,20 @@ Es el *exception filter* de NestJS, el *error middleware* de Express, o un `Http
 
 ### La clase
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L16-L17{16,17}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L17-L18{17,18}
 
-- **L16** — `@RestControllerAdvice`: esta clase intercepta las excepciones de **todos** los controllers y devuelve su resultado como cuerpo JSON.
-- **L17** — `class ApiExceptionHandler`: sin `public`, visible solo en su paquete. Spring la encuentra igualmente al escanear.
+- **L17** — `@RestControllerAdvice`: esta clase intercepta las excepciones de **todos** los controllers y devuelve su resultado como cuerpo JSON.
+- **L18** — `class ApiExceptionHandler`: sin `public`, visible solo en su paquete. Spring la encuentra igualmente al escanear.
 
 Cada método marcado con `@ExceptionHandler(...)` dice "cuando salga esta excepción de cualquier controller, ejecútame". El formato de respuesta es **`ProblemDetail`**, un estándar (RFC 9457) para describir errores en JSON, con campos fijos: `status`, `title`, `detail` e `instance` (la URL de la petición).
 
 ### El pedido no existe → 404
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L19-L22{19,20,21}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L20-L23{20,21,22}
 
-- **L19** — Atiende `OrderNotFoundException`.
-- **L20** — El método recibe la excepción capturada y devuelve un `ProblemDetail`.
-- **L21** — Lo construye con estado `NOT_FOUND` (404), un título y el mensaje de la excepción (`"order not found: <id>"`).
+- **L20** — Atiende `OrderNotFoundException`.
+- **L21** — El método recibe la excepción capturada y devuelve un `ProblemDetail`.
+- **L22** — Lo construye con estado `NOT_FOUND` (404), un título y el mensaje de la excepción (`"order not found: <id>"`).
 
 ```json
 {
@@ -126,11 +126,11 @@ Cada método marcado con `@ExceptionHandler(...)` dice "cuando salga esta excepc
 
 ### Se viola una regla de negocio → 409
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L25-L28{25,26,27}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L31-L34{31,32,33}
 
-- **L25** — Atiende `DomainException`.
-- **L26** — Mismo esquema: recibe la excepción.
-- **L27** — Estado `CONFLICT` (409), título "Business rule violated" y el mensaje del dominio. La petición era válida, pero choca con el **estado actual** del pedido.
+- **L31** — Atiende `DomainException`.
+- **L32** — Mismo esquema: recibe la excepción.
+- **L33** — Estado `CONFLICT` (409), título "Business rule violated" y el mensaje del dominio. La petición era válida, pero choca con el **estado actual** del pedido.
 
 ```json
 {
@@ -143,38 +143,38 @@ Cada método marcado con `@ExceptionHandler(...)` dice "cuando salga esta excepc
 
 ### El cuerpo no pasa la validación → 400 con detalle
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L30-L37{30,31,32,33,34,35,36}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L36-L43{36,37,38,39,40,41,42}
 
-- **L30-L31** — Atiende `MethodArgumentNotValidException`, la que lanza Spring cuando falla un `@Valid`.
-- **L32** — Crea un mapa campo → mensaje. Es un `LinkedHashMap`, que conserva el orden de inserción.
-- **L33** — Recorre los errores de campo y los mete en el mapa con `putIfAbsent`: si un mismo campo falla en varias reglas, **se queda con el primer mensaje**.
-- **L34** — Crea el `ProblemDetail` con estado 400 y título "Validation failed".
-- **L35** — `problem.setProperty("errors", errors)` añade una propiedad **propia** al JSON: el mapa con los errores por campo (lo que viste arriba).
-- **L36** — Lo devuelve.
+- **L36-L37** — Atiende `MethodArgumentNotValidException`, la que lanza Spring cuando falla un `@Valid`.
+- **L38** — Crea un mapa campo → mensaje. Es un `LinkedHashMap`, que conserva el orden de inserción.
+- **L39** — Recorre los errores de campo y los mete en el mapa con `putIfAbsent`: si un mismo campo falla en varias reglas, **se queda con el primer mensaje**.
+- **L40** — Crea el `ProblemDetail` con estado 400 y título "Validation failed".
+- **L41** — `problem.setProperty("errors", errors)` añade una propiedad **propia** al JSON: el mapa con los errores por campo (lo que viste arriba).
+- **L42** — Lo devuelve.
 
 ### JSON roto o datos que el dominio rechaza → 400
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L40-L43{40,41,42}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L46-L49{46,47,48}
 
-- **L40** — Una sola anotación atiende **dos tipos** de excepción (las llaves forman una lista): `HttpMessageNotReadableException` (el JSON es ilegible) e `IllegalArgumentException` (el dominio rechazó un dato, como un importe negativo o la moneda `XXY`).
-- **L41** — Recibe un `Exception` genérico, porque el método sirve a los dos tipos.
-- **L42** — 400 con título "Bad request" y el mensaje de la excepción.
+- **L46** — Una sola anotación atiende **dos tipos** de excepción (las llaves forman una lista): `HttpMessageNotReadableException` (el JSON es ilegible) e `IllegalArgumentException` (el dominio rechazó un dato, como un importe negativo o la moneda `XXY`).
+- **L47** — Recibe un `Exception` genérico, porque el método sirve a los dos tipos.
+- **L48** — 400 con título "Bad request" y el mensaje de la excepción.
 
 ### Un id que no es un UUID → 400
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L45-L48{45,46,47}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L51-L54{51,52,53}
 
-- **L45-L46** — Atiende `MethodArgumentTypeMismatchException`: la que sale cuando un `@PathVariable UUID` recibe algo que no es un UUID.
-- **L47** — 400 con el mensaje `invalid value for 'id'`: `ex.getName()` es el nombre del parámetro que falló.
+- **L51-L52** — Atiende `MethodArgumentTypeMismatchException`: la que sale cuando un `@PathVariable UUID` recibe algo que no es un UUID.
+- **L53** — 400 con el mensaje `invalid value for 'id'`: `ex.getName()` es el nombre del parámetro que falló.
 
 ### El método auxiliar
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L50-L54{50,51,52,53}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L56-L60{56,57,58,59}
 
-- **L50** — `private static ProblemDetail problem(...)`: un método de apoyo que evita repetir las mismas tres líneas en cada handler.
-- **L51** — `ProblemDetail.forStatusAndDetail(status, detail)` crea el objeto con su código y su descripción.
-- **L52** — `problem.setTitle(title)` le pone el título.
-- **L53** — Lo devuelve.
+- **L56** — `private static ProblemDetail problem(...)`: un método de apoyo que evita repetir las mismas tres líneas en cada handler.
+- **L57** — `ProblemDetail.forStatusAndDetail(status, detail)` crea el objeto con su código y su descripción.
+- **L58** — `problem.setTitle(title)` le pone el título.
+- **L59** — Lo devuelve.
 
 ## Resumen: de la excepción al código
 

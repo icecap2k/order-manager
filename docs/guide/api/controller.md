@@ -31,33 +31,33 @@ El controller es un **adaptador de entrada**, hermano del repositorio (que era u
 
 ## La clase y sus dependencias
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L27-L36{27,28,29,31,32,33,34,35,36}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L29-L39{29,30,31,33,34,35,36,37,38,39}
 
 ### Línea a línea
 
-- **L27** — `@RestController`: marca la clase como controller REST. Equivale a `@Controller` más `@ResponseBody`: lo que devuelvan sus métodos se escribe directamente como **cuerpo de la respuesta** (JSON), en lugar de interpretarse como el nombre de una vista HTML.
-- **L28** — `@RequestMapping("/orders")`: la ruta base. Todos los endpoints de la clase cuelgan de `/orders`.
-- **L29** — `public class OrderController`: una clase normal.
-- **L31-L36** — Seis campos `private final`, uno por caso de uso. Fíjate en lo que **no** hay: ni un `OrderRepository`, ni acceso a la base de datos. El controller solo conoce casos de uso.
+- **L29** — `@RestController`: marca la clase como controller REST. Equivale a `@Controller` más `@ResponseBody`: lo que devuelvan sus métodos se escribe directamente como **cuerpo de la respuesta** (JSON), en lugar de interpretarse como el nombre de una vista HTML.
+- **L30** — `@RequestMapping("/orders")`: la ruta base. Todos los endpoints de la clase cuelgan de `/orders`.
+- **L31** — `public class OrderController`: una clase normal.
+- **L33-L39** — Campos `private final`, uno por caso de uso: los seis de este capítulo y, el último (`assessOrderRisk`), añadido en la épica 7. Fíjate en lo que **no** hay: ni un `OrderRepository`, ni acceso a la base de datos. El controller solo conoce casos de uso.
 
 ## El constructor: Spring rellena las dependencias
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L38-L51{38,39,40,41,42,43,44,45,46,47,48,49,50}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L41-L56{41,42,43,44,45,46,47,48,49,50,51,52,53,54,55}
 
-- **L38-L44** — El constructor pide, como parámetros, los seis casos de uso. Es **inyección por constructor**, la misma idea que viste en los casos de uso. Con un único constructor, Spring lo usa solo: ve qué tipos pide, busca objetos de esos tipos que tenga registrados y se los pasa. (De dónde salen lo explica la [página de cableado](./cableado).)
-- **L45-L50** — Guarda cada dependencia en su campo.
+- **L41-L48** — El constructor pide, como parámetros, los casos de uso (los seis de este capítulo y, desde la épica 7, `AssessOrderRisk`, que se explica en el [capítulo 7](../servicio-python/cliente-java)). Es **inyección por constructor**, la misma idea que viste en los casos de uso. Con un único constructor, Spring lo usa solo: ve qué tipos pide, busca objetos de esos tipos que tenga registrados y se los pasa. (De dónde salen lo explica la [página de cableado](./cableado).)
+- **L49-L55** — Guarda cada dependencia en su campo.
 
 ## Crear un pedido
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L53-L57{53,54,55,56}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L58-L62{58,59,60,61}
 
-- **L53** — `@PostMapping` sin ruta: atiende `POST /orders` (la ruta base de la clase).
-- **L54** — La firma tiene tres detalles:
+- **L58** — `@PostMapping` sin ruta: atiende `POST /orders` (la ruta base de la clase).
+- **L59** — La firma tiene tres detalles:
   - **`ResponseEntity<OrderResponse>`** es el tipo de respuesta cuando quieres controlar el código HTTP y las cabeceras, no solo el cuerpo.
   - **`@RequestBody`** le dice a Spring que convierta el **JSON del cuerpo** en un objeto `CreateOrderRequest`.
   - **`@Valid`** activa las reglas de validación de ese DTO antes de entrar al método (la [página de validación](./validacion-y-errores) lo detalla).
-- **L55** — Convierte la cadena `"EUR"` a un `Currency` y llama al caso de uso, que devuelve el pedido creado.
-- **L56** — `ResponseEntity.created(URI)` construye una respuesta **`201 Created`** con la cabecera `Location` apuntando al nuevo recurso (`/orders/<id>`), y `.body(...)` le pone el JSON de respuesta, ya traducido por el mapper.
+- **L60** — Convierte la cadena `"EUR"` a un `Currency` y llama al caso de uso, que devuelve el pedido creado.
+- **L61** — `ResponseEntity.created(URI)` construye una respuesta **`201 Created`** con la cabecera `Location` apuntando al nuevo recurso (`/orders/<id>`), y `.body(...)` le pone el JSON de respuesta, ya traducido por el mapper.
 
 La petición y la respuesta reales:
 
@@ -77,20 +77,20 @@ Es una ejecución real contra la aplicación arrancada; el identificador será d
 
 ## Listar y consultar
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L59-L67{59,60,61,64,65,66}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L64-L72{64,65,66,69,70,71}
 
-- **L59-L61** — `list`: `@GetMapping` atiende `GET /orders`. Llama a `ListOrders` y convierte cada pedido a su DTO con `stream().map(OrderMapper::toResponse).toList()`. Al devolver directamente una lista, el código HTTP por defecto es `200`.
-- **L64** — `@GetMapping("/{id}")` atiende `GET /orders/<algo>`: la parte entre llaves es una **variable de ruta**.
-- **L65** — `@PathVariable UUID id`: Spring toma ese trozo de la URL y lo **convierte a `UUID`**. Si no tiene forma de UUID (`/orders/not-a-uuid`), falla antes de entrar al método y la API responde `400`.
-- **L66** — Llama a `GetOrder` y traduce el resultado.
+- **L64-L66** — `list`: `@GetMapping` atiende `GET /orders`. Llama a `ListOrders` y convierte cada pedido a su DTO con `stream().map(OrderMapper::toResponse).toList()`. Al devolver directamente una lista, el código HTTP por defecto es `200`.
+- **L69** — `@GetMapping("/{id}")` atiende `GET /orders/<algo>`: la parte entre llaves es una **variable de ruta**.
+- **L70** — `@PathVariable UUID id`: Spring toma ese trozo de la URL y lo **convierte a `UUID`**. Si no tiene forma de UUID (`/orders/not-a-uuid`), falla antes de entrar al método y la API responde `400`.
+- **L71** — Llama a `GetOrder` y traduce el resultado.
 
 ## Las tres acciones sobre un pedido
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L69-L82{69,70,71,74,75,76,79,80,81}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L74-L87{74,75,76,79,80,81,84,85,86}
 
-- **L69-L71** — `addLine`: `POST /orders/<id>/lines`. Combina las dos formas de entrada: el `id` viene de la **URL** y la línea del **cuerpo JSON** (con `@Valid`). `OrderMapper.toDomain(request)` convierte el DTO en una `OrderLine` del dominio, se la pasa al caso de uso y el resultado se traduce a respuesta.
-- **L74-L76** — `confirm`: `POST /orders/<id>/confirm`. Una sola línea: llama al caso de uso y traduce.
-- **L79-L81** — `cancel`: idéntico, con `CancelOrder`.
+- **L74-L76** — `addLine`: `POST /orders/<id>/lines`. Combina las dos formas de entrada: el `id` viene de la **URL** y la línea del **cuerpo JSON** (con `@Valid`). `OrderMapper.toDomain(request)` convierte el DTO en una `OrderLine` del dominio, se la pasa al caso de uso y el resultado se traduce a respuesta.
+- **L79-L81** — `confirm`: `POST /orders/<id>/confirm`. Una sola línea: llama al caso de uso y traduce.
+- **L84-L86** — `cancel`: idéntico, con `CancelOrder`.
 
 Todos los métodos son prácticamente de una línea. **Ninguno tiene un `if`**, ni una regla, ni acceso a datos. Si el controller empezara a decidir cosas, estaríamos filtrando lógica de negocio hacia la capa web.
 
@@ -110,8 +110,8 @@ Todos los métodos son prácticamente de una línea. **Ninguno tiene un `if`**, 
 Porque `create` necesita controlar el código HTTP (`201`) y una cabecera (`Location`). Los demás se conforman con el `200` por defecto, así que basta devolver el objeto.
 :::
 
-::: details 3. ¿Cómo recibe el controller sus seis casos de uso si nadie escribe `new OrderController(...)`?
-Spring lo construye por nosotros: ve que el constructor pide seis tipos, busca objetos de esos tipos que tenga registrados y se los pasa. De dónde salen esos objetos lo explica la página de cableado.
+::: details 3. ¿Cómo recibe el controller sus casos de uso si nadie escribe `new OrderController(...)`?
+Spring lo construye por nosotros: ve que el constructor pide un tipo por cada caso de uso, busca objetos de esos tipos que tenga registrados y se los pasa. De dónde salen esos objetos lo explica la página de cableado.
 :::
 
 ::: details 4. Alguien propone añadir en `confirm` un `if (pedido.lineas().isEmpty()) ...`. ¿Está bien?

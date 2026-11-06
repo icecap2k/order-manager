@@ -65,6 +65,13 @@ export const sidebar: DefaultTheme.Sidebar = [
     items: [{ text: 'De com.example a una estructura real', link: '/guide/refactor/paquetes' }]
   },
   {
+    text: '7 · Servicio Python',
+    items: [
+      { text: 'El servicio FastAPI', link: '/guide/servicio-python/risk-service' },
+      { text: 'El cliente Java', link: '/guide/servicio-python/cliente-java' }
+    ]
+  },
+  {
     text: 'Apéndices',
     items: [
       { text: 'Glosario Java ↔ TypeScript', link: '/guide/apendices/glosario' },

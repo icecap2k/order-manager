@@ -22,15 +22,15 @@ Ninguno de los dos abre un puerto de red: usan **`MockMvc`**, un objeto de Sprin
 
 ## `OrderControllerTest`: solo la capa web
 
-<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OrderControllerTest.java#L32-L56{32,33,35,37,38,40,41,43,44,46,47,49,50,52,53,55,56}
+<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OrderControllerTest.java#L35-L59{35,36,38,40,41,43,44,46,47,49,50,52,53,55,56,58,59}
 
 ### Línea a línea
 
-- **L32** — `@WebMvcTest(OrderController.class)`: carga **solo** la parte web de la aplicación para ese controller: él, el `ApiExceptionHandler`, la conversión a JSON y la validación. No carga `OrdersConfig`, ni repositorios, ni casos de uso.
-- **L33** — La clase de test.
-- **L35** — La moneda que usarán los tests.
-- **L37-L38** — `@Autowired MockMvc mvc;`: Spring nos entrega el `MockMvc` ya configurado.
-- **L40-L56** — Seis campos con **`@MockitoBean`**, uno por caso de uso. Es el `@Mock` de Mockito (capítulo 3) pero **registrado dentro del contexto de Spring**: como `OrdersConfig` no está cargada, los casos de uso no existen, y el controller los pide por constructor. `@MockitoBean` crea un mock de cada uno y se lo inyecta. Así el controller se prueba sin lógica real detrás.
+- **L35** — `@WebMvcTest(OrderController.class)`: carga **solo** la parte web de la aplicación para ese controller: él, el `ApiExceptionHandler`, la conversión a JSON y la validación. No carga `OrdersConfig`, ni repositorios, ni casos de uso.
+- **L36** — La clase de test.
+- **L38** — La moneda que usarán los tests.
+- **L40-L41** — `@Autowired MockMvc mvc;`: Spring nos entrega el `MockMvc` ya configurado.
+- **L43-L59** — Seis campos con **`@MockitoBean`**, uno por caso de uso. Es el `@Mock` de Mockito (capítulo 3) pero **registrado dentro del contexto de Spring**: como `OrdersConfig` no está cargada, los casos de uso no existen, y el controller los pide por constructor. `@MockitoBean` crea un mock de cada uno y se lo inyecta. Así el controller se prueba sin lógica real detrás.
 
 ### Los nueve tests
 
@@ -50,38 +50,38 @@ Ninguno de los dos abre un puerto de red: usan **`MockMvc`**, un objeto de Sprin
 
 #### Crear: código, cabecera y cuerpo
 
-<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OrderControllerTest.java#L58-L70{60,61,63,64,65,66,67,68,69}
+<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OrderControllerTest.java#L64-L76{66,67,69,70,71,72,73,74,75}
 
-- **L60** — Prepara un pedido real (`Order.create`) que el mock devolverá.
-- **L61** — `when(createOrder.execute(EUR)).thenReturn(order)`: configura el mock de `CreateOrder`: "cuando te llamen con EUR, devuelve este pedido". Es el mismo `when/thenReturn` del capítulo 3.
-- **L63** — `mvc.perform(post("/orders")...)`: simula una petición `POST /orders` con el cuerpo `{"currency":"EUR"}`. Las comillas dentro del texto Java van escapadas (`\"`).
-- **L64** — `status().isCreated()`: la respuesta debe ser `201`.
-- **L65** — `header().string("Location", ...)`: y la cabecera `Location` debe apuntar a `/orders/<id>`.
-- **L66-L69** — `jsonPath(...)` navega el JSON de la respuesta, donde `$` es la raíz: comprueba el `id`, que el estado sea `CREATED` y que el total sea 0 en EUR. Es el equivalente de `expect(res.body.status).toBe("CREATED")`.
+- **L66** — Prepara un pedido real (`Order.create`) que el mock devolverá.
+- **L67** — `when(createOrder.execute(EUR)).thenReturn(order)`: configura el mock de `CreateOrder`: "cuando te llamen con EUR, devuelve este pedido". Es el mismo `when/thenReturn` del capítulo 3.
+- **L69** — `mvc.perform(post("/orders")...)`: simula una petición `POST /orders` con el cuerpo `{"currency":"EUR"}`. Las comillas dentro del texto Java van escapadas (`\"`).
+- **L70** — `status().isCreated()`: la respuesta debe ser `201`.
+- **L71** — `header().string("Location", ...)`: y la cabecera `Location` debe apuntar a `/orders/<id>`.
+- **L72-L75** — `jsonPath(...)` navega el JSON de la respuesta, donde `$` es la raíz: comprueba el `id`, que el estado sea `CREATED` y que el total sea 0 en EUR. Es el equivalente de `expect(res.body.status).toBe("CREATED")`.
 
 #### Un error de validación
 
-<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OrderControllerTest.java#L72-L78{74,75,76,77}
+<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OrderControllerTest.java#L78-L84{80,81,82,83}
 
-- **L74** — Envía `{"currency":"euro"}`: no son tres **mayúsculas**.
-- **L75** — Espera `400`.
-- **L76** — Y que el **título** del error sea exactamente `"Validation failed"`. Este detalle será importante más abajo.
-- **L77** — Y que exista un error asociado al campo `currency` (`$.errors.currency`).
+- **L80** — Envía `{"currency":"euro"}`: no son tres **mayúsculas**.
+- **L81** — Espera `400`.
+- **L82** — Y que el **título** del error sea exactamente `"Validation failed"`. Este detalle será importante más abajo.
+- **L83** — Y que exista un error asociado al campo `currency` (`$.errors.currency`).
 
 #### Un error de negocio
 
-<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OrderControllerTest.java#L135-L144{137,138,140,141,142,143}
+<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OrderControllerTest.java#L141-L150{143,144,146,147,148,149}
 
-- **L137** — Un `id` aleatorio.
-- **L138** — Configura el mock: `thenThrow(new DomainException(...))` hace que `ConfirmOrder` **lance** la excepción al ejecutarse. Así se prueba solo la traducción a HTTP, sin necesidad de montar un pedido vacío de verdad.
-- **L140-L143** — Hace `POST /orders/<id>/confirm` y espera `409`, el título `"Business rule violated"` y el mensaje original en `detail`.
+- **L143** — Un `id` aleatorio.
+- **L144** — Configura el mock: `thenThrow(new DomainException(...))` hace que `ConfirmOrder` **lance** la excepción al ejecutarse. Así se prueba solo la traducción a HTTP, sin necesidad de montar un pedido vacío de verdad.
+- **L146-L149** — Hace `POST /orders/<id>/confirm` y espera `409`, el título `"Business rule violated"` y el mensaje original en `detail`.
 
 #### Un pedido que no existe
 
-<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OrderControllerTest.java#L99-L108{101,102,104,105,106,107}
+<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OrderControllerTest.java#L105-L114{107,108,110,111,112,113}
 
-- **L101-L102** — El mock lanza `OrderNotFoundException` para ese `id`.
-- **L104-L107** — `GET /orders/<id>`: espera `404`, el título `"Order not found"` y un `detail` con el mensaje que incluye el id.
+- **L107-L108** — El mock lanza `OrderNotFoundException` para ese `id`.
+- **L110-L113** — `GET /orders/<id>`: espera `404`, el título `"Order not found"` y un `detail` con el mensaje que incluye el id.
 
 ## `OrderApiIntegrationTest`: la aplicación entera
 

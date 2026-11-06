@@ -4,7 +4,7 @@
 
 ## El problema: ¿quién crea los objetos?
 
-Hasta ahora, cada clase **recibe** sus dependencias por constructor: `ConfirmOrder` recibe un `OrderRepository`, `OrderController` recibe seis casos de uso. Pero alguien tiene que escribir `new ConfirmOrder(new InMemoryOrderRepository())` en algún sitio, y en el orden correcto.
+Hasta ahora, cada clase **recibe** sus dependencias por constructor: `ConfirmOrder` recibe un `OrderRepository`, `OrderController` recibe los casos de uso. Pero alguien tiene que escribir `new ConfirmOrder(new InMemoryOrderRepository())` en algún sitio, y en el orden correcto.
 
 Spring hace ese trabajo con un **contenedor de inyección de dependencias**: un registro de objetos, llamados **beans**, que Spring crea y conecta por ti. Tú le explicas **qué objetos existen y de qué dependen**, y él resuelve el resto.
 
@@ -30,34 +30,34 @@ Se le llama **composition root** ("raíz de composición"): el único lugar del 
 
 ### La clase y los dos repositorios
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/config/OrdersConfig.java#L21-L34{21,22,24,25,26,27,30,31,32,33}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/config/OrdersConfig.java#L28-L41{28,29,31,32,33,34,37,38,39,40}
 
 #### Línea a línea
 
-- **L21** — `@Configuration`: esta clase **define beans**. Spring la lee al arrancar y ejecuta sus métodos `@Bean`.
-- **L22** — `public class OrdersConfig`: una clase normal.
-- **L24** — `@Bean`: este método **fabrica un objeto que Spring debe registrar y gestionar**. El nombre del método (`inMemoryOrderRepository`) es el nombre del bean.
-- **L25** — `@Profile("memory")`: este bean **solo existe si el perfil `memory` está activo**. Es el interruptor que explicamos en la página de configuración.
-- **L26** — `OrderRepository inMemoryOrderRepository()`: el tipo de retorno es la **interfaz** (el puerto), no la clase concreta. Así, cualquiera que pida un `OrderRepository` recibirá este objeto.
-- **L27** — Lo que fabrica: `new InMemoryOrderRepository()`.
-- **L30-L31** — El mismo patrón para el perfil `jpa`: otro bean de tipo `OrderRepository`, activo solo con ese perfil.
-- **L32** — Este método recibe un **parámetro**: `SpringDataOrderRepository jpa`. Es una dependencia: Spring la busca entre sus beans y se la pasa al método. (Este objeto lo genera Spring Data, lo verás en el capítulo de persistencia.)
-- **L33** — Construye el adaptador JPA con esa dependencia.
+- **L28** — `@Configuration`: esta clase **define beans**. Spring la lee al arrancar y ejecuta sus métodos `@Bean`.
+- **L29** — `public class OrdersConfig`: una clase normal.
+- **L31** — `@Bean`: este método **fabrica un objeto que Spring debe registrar y gestionar**. El nombre del método (`inMemoryOrderRepository`) es el nombre del bean.
+- **L32** — `@Profile("memory")`: este bean **solo existe si el perfil `memory` está activo**. Es el interruptor que explicamos en la página de configuración.
+- **L33** — `OrderRepository inMemoryOrderRepository()`: el tipo de retorno es la **interfaz** (el puerto), no la clase concreta. Así, cualquiera que pida un `OrderRepository` recibirá este objeto.
+- **L34** — Lo que fabrica: `new InMemoryOrderRepository()`.
+- **L37-L38** — El mismo patrón para el perfil `jpa`: otro bean de tipo `OrderRepository`, activo solo con ese perfil.
+- **L39** — Este método recibe un **parámetro**: `SpringDataOrderRepository jpa`. Es una dependencia: Spring la busca entre sus beans y se la pasa al método. (Este objeto lo genera Spring Data, lo verás en el capítulo de persistencia.)
+- **L40** — Construye el adaptador JPA con esa dependencia.
 
 Con un solo perfil activo, **solo existe uno** de los dos beans `OrderRepository`. Si estuvieran los dos activos, Spring tendría dos candidatos para el mismo tipo y no sabría cuál elegir: la aplicación fallaría al arrancar.
 
 ### Los seis casos de uso
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/config/OrdersConfig.java#L36-L64{36,37,38,41,42,43,46,47,48,51,52,53,56,57,58,61,62,63}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/config/OrdersConfig.java#L43-L71{43,44,45,48,49,50,53,54,55,58,59,60,63,64,65,68,69,70}
 
-Seis métodos idénticos en estructura. Cada uno:
+Seis métodos idénticos en estructura (la épica 7 añade dos más al final del fichero: el cliente Python y el séptimo caso de uso; los verás en el [capítulo 7](../servicio-python/cliente-java)). Cada uno:
 
-- **L36-L38** — `createOrder`: `@Bean` + el método recibe `OrderRepository repository` y devuelve `new CreateOrder(repository)`. El parámetro es lo que Spring **inyecta**: busca un bean de tipo `OrderRepository` (el de memoria o el de JPA, según el perfil) y se lo pasa.
-- **L41-L43** — `addLineToOrder`: igual, con `AddLineToOrder`.
-- **L46-L48** — `confirmOrder`: igual, con `ConfirmOrder`.
-- **L51-L53** — `cancelOrder`: igual, con `CancelOrder`.
-- **L56-L58** — `getOrder`: igual, con `GetOrder`.
-- **L61-L63** — `listOrders`: igual, con `ListOrders`.
+- **L43-L45** — `createOrder`: `@Bean` + el método recibe `OrderRepository repository` y devuelve `new CreateOrder(repository)`. El parámetro es lo que Spring **inyecta**: busca un bean de tipo `OrderRepository` (el de memoria o el de JPA, según el perfil) y se lo pasa.
+- **L48-L50** — `addLineToOrder`: igual, con `AddLineToOrder`.
+- **L53-L55** — `confirmOrder`: igual, con `ConfirmOrder`.
+- **L58-L60** — `cancelOrder`: igual, con `CancelOrder`.
+- **L63-L65** — `getOrder`: igual, con `GetOrder`.
+- **L68-L70** — `listOrders`: igual, con `ListOrders`.
 
 Los casos de uso no saben qué repositorio tienen detrás. Aquí es donde se decide.
 
@@ -65,10 +65,10 @@ Los casos de uso no saben qué repositorio tienen detrás. Aquí es donde se dec
 
 Al arrancar, esto es lo que ocurre, en orden:
 
-1. Spring ve que `OrderController` necesita seis casos de uso.
+1. Spring ve que `OrderController` necesita sus casos de uso.
 2. Busca cómo fabricar un `CreateOrder`: encuentra el método `createOrder` de `OrdersConfig`.
 3. Ese método pide un `OrderRepository`. Spring busca el bean de ese tipo: encuentra el del perfil activo.
-4. Fabrica el repositorio, luego los seis casos de uso (cada uno con ese mismo repositorio) y por último el controller.
+4. Fabrica el repositorio, luego los casos de uso (cada uno con ese mismo repositorio) y por último el controller.
 
 Spring resuelve el grafo completo en el orden necesario. Nadie escribe `new` para conectarlos.
 

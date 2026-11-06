@@ -16,6 +16,7 @@ Es un proyecto pequeño a propósito. Cabe en la cabeza, pero esconde problemas 
 | `POST` | `/orders/{id}/lines` | Añade una línea (producto, cantidad, precio) |
 | `POST` | `/orders/{id}/confirm` | Confirma el pedido |
 | `POST` | `/orders/{id}/cancel` | Cancela el pedido |
+| `GET` | `/orders/{id}/risk` | Pregunta a un servicio Python el riesgo del pedido (`LOW`, `MEDIUM`, `HIGH`) |
 
 ::: info Un detalle honesto
 El dominio también sabe **enviar** un pedido (`ship()`), pero todavía no hay ningún endpoint que lo use. Lo verás cuando lleguemos al código: es un buen ejemplo de que el dominio puede ir por delante de la API.
@@ -99,7 +100,7 @@ Piensa en el `domain` como una **librería TypeScript pura**, sin un solo `impor
 
 ## Cómo lo construimos: TDD
 
-La mayoría de las clases nacieron con **TDD** (*Test-Driven Development*): primero se escribe un test que falla (rojo), luego el código mínimo para que pase (verde) y por último se limpia. Lo verás repetido en cada capítulo, y es la razón de que el proyecto tenga 99 tests.
+La mayoría de las clases nacieron con **TDD** (*Test-Driven Development*): primero se escribe un test que falla (rojo), luego el código mínimo para que pase (verde) y por último se limpia. Lo verás repetido en cada capítulo, y es la razón de que el proyecto tenga 107 tests en Java y 18 en Python.
 
 ## Qué vas a ver en esta guía
 
@@ -112,7 +113,8 @@ Seguimos el orden en que se construyó el proyecto:
 4. [**API REST**](/guide/api/dtos-y-mapper): controller, DTOs, validación y errores.
 5. [**Persistencia**](/guide/persistencia/entidades-jpa): JPA, el problema N+1, Postgres y Testcontainers.
 6. [**Refactor de paquetes**](/guide/refactor/paquetes): cómo se reorganizó el proyecto sin romperlo.
-7. **Apéndices:** el [glosario](/guide/apendices/glosario), los [incidentes y lecciones](/guide/apendices/incidentes) y las [preguntas de repaso](/guide/apendices/preguntas-de-repaso).
+7. [**Servicio Python**](/guide/servicio-python/risk-service): un servicio FastAPI y el cliente Java que lo llama.
+8. **Apéndices:** el [glosario](/guide/apendices/glosario), los [incidentes y lecciones](/guide/apendices/incidentes) y las [preguntas de repaso](/guide/apendices/preguntas-de-repaso).
 
 ## Para comprobar lo que has entendido
 
