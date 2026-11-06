@@ -24,7 +24,7 @@ Está escrito en XML, que es verboso: casi todo son pares `<etiqueta>valor</etiq
 - **L5-L10** — **`<parent>`**: este proyecto *hereda* de `spring-boot-starter-parent` en su versión **4.1.2** (L6-L8). Es la línea más importante del fichero, porque el padre aporta:
   - **Las versiones de cientos de librerías, ya compatibles entre sí.** Por eso la mayoría de dependencias de abajo no llevan `<version>`.
   - Una configuración sensata del compilador y de los plugins.
-- **L9** — `<relativePath/>` vacío: no busques el padre en una carpeta superior, descárgalo del repositorio (lo dice el comentario). Es lo habitual con Spring Boot.
+- **L9** — `<relativePath/>` vacío: no busques el padre en una carpeta superior, descárgalo del repositorio. Es lo habitual con Spring Boot.
 
 ::: warning Subir la versión de Spring Boot
 Cambiar el `4.1.2` de la línea 8 cambia, de golpe, las versiones de todas las librerías que gestiona el padre. Es la forma correcta de actualizar, pero hay que ejecutar los tests después.
@@ -54,14 +54,13 @@ Cambiar el `4.1.2` de la línea 8 cambia, de golpe, las versiones de todas las l
 
 ## 5. Dependencias de la aplicación
 
-Aquí está la lista de librerías. Primero, el concepto:
+Las librerías se declaran dentro de `<dependencies>` (L32), una `<dependency>` por cada una. Primero, el concepto:
 
 - Un **starter** es una dependencia "paquete": en vez de añadir quince librerías sueltas, añades un starter que trae las que hacen falta, con versiones compatibles.
 - **`<scope>`** dice cuándo hace falta la dependencia: sin `scope` (por defecto, *compile*) para compilar y ejecutar; `runtime` solo al ejecutar; `test` solo en los tests. Es el equivalente de `dependencies` frente a `devDependencies` en `package.json`.
 
 <<< @/../backend/pom.xml#L32-L63{35,39,43,47,51,52,56,57,62}
 
-- **L32** — Abre la lista de dependencias.
 - **L33-L36** — `spring-boot-starter-actuator` (L35): endpoints de salud y métricas, como `/actuator/health`.
 - **L37-L40** — `spring-boot-starter-validation` (L39): *Bean Validation*, las anotaciones tipo `@NotBlank` o `@Positive` que usamos en los DTOs.
 - **L41-L44** — `spring-boot-starter-webmvc` (L43): Spring MVC, para crear controllers REST. Trae el servidor Tomcat embebido y la conversión a JSON.
@@ -72,7 +71,7 @@ Aquí está la lista de librerías. Primero, el concepto:
 
 ## 6. Dependencias de test
 
-La línea 64 está en blanco: separa lo que va en producción de lo que solo existe para probar.
+Siguen en el mismo `<dependencies>`, pero ahora todas con `<scope>test</scope>`: solo existen para probar.
 
 <<< @/../backend/pom.xml#L65-L99{67,72,77,82,87,92,97}
 
@@ -89,14 +88,15 @@ Spring Boot 4 separó el soporte de test de cada módulo en su propio starter. A
 
 ## 7. La construcción
 
-<<< @/../backend/pom.xml#L102-L107{104,105,106}
+Los plugins van dentro de `<build>`, en `<plugins>`.
 
-- **L102-L103** — `<build>` agrupa cómo se construye el proyecto; `<plugins>` lista los plugins.
+<<< @/../backend/pom.xml#L102-L107{106}
+
 - **L104-L107** — `spring-boot-maven-plugin` (L106). Es lo que permite hacer `./mvnw spring-boot:run` y empaquetar la aplicación en **un único `.jar` ejecutable** (como un *bundle* de Node con todo dentro). No lleva versión: también la gestiona el padre.
 
 ## 8. JaCoCo: medir la cobertura
 
-<<< @/../backend/pom.xml#L108-L151{110,111,115,120,127,134,137,138,139}
+<<< @/../backend/pom.xml#L108-L147{110,111,115,120,127,134,137,138,139}
 
 Un plugin de Maven se engancha a **fases** del ciclo de vida. Conviene tenerlas presentes:
 
@@ -107,15 +107,13 @@ Un plugin de Maven se engancha a **fases** del ciclo de vida. Conviene tenerlas 
 | `package` | Se empaqueta el `.jar` |
 | `verify` | Comprobaciones finales (aquí, la cobertura) |
 
-`./mvnw test` llega hasta `test`; `./mvnw verify` recorre todas hasta `verify`.
+`./mvnw test` llega hasta `test`; `./mvnw verify` recorre todas hasta `verify`. Cada `<execution>` de JaCoCo es un momento en el que el plugin entra en acción.
 
 - **L108-L111** — El plugin JaCoCo (L110) con su versión explícita `0.8.16` (L111), porque no lo gestiona el padre.
-- **L112** — `<executions>`: la lista de momentos en los que el plugin entra en acción.
 - **L113-L117** — Primera ejecución, objetivo `prepare-agent` (L115): engancha un agente a la JVM **antes de los tests** para observar qué líneas se ejecutan. Sin fase explícita, usa la suya por defecto.
 - **L118-L124** — Segunda ejecución, `report`, en la fase `test` (L120): al terminar los tests genera el informe HTML en `target/site/jacoco/`.
 - **L125-L145** — Tercera ejecución, `check`, en la fase `verify` (L127): comprueba una regla y **falla el build si no se cumple**.
 - **L132-L143** — La regla: sobre `BUNDLE` (todo el proyecto, L134), contando `LINE` (líneas, L137), la ratio de líneas cubiertas (`COVEREDRATIO`, L138) debe ser como mínimo `0.90` (L139), es decir, un **90 %**.
-- **L147-L151** — Se cierran el plugin, `plugins`, `build` y el `project`.
 
 ::: warning Cobertura alta no significa tests buenos
 Que una línea esté "cubierta" solo dice que un test la **ejecutó**, no que comprobara su resultado. La regla del 90 % es una red de seguridad contra olvidos, no una garantía de calidad.

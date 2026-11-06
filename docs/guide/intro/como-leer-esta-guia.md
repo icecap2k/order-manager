@@ -24,6 +24,7 @@ Fíjate en tres detalles:
 - La **cabecera** gris indica de qué fichero sale el tramo y qué líneas son (`main · …/orders/…` es código de producción; `test · …` sería un test).
 - Los **números de la izquierda** son los números reales de línea del fichero, no un contador que empieza en 1. Las notas "Línea a línea" se refieren a ellos (`L7`, `L9`…).
 - Las **líneas con fondo marcado** son las que la explicación comenta con más detalle.
+- Las notas **solo comentan código que hace algo**: no explico líneas en blanco, comentarios ni llaves o etiquetas que únicamente abren o cierran un bloque, aunque salgan en el tramo.
 
 Y a lo largo de la guía verás avisos de varios tipos:
 

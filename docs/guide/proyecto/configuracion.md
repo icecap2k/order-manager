@@ -15,16 +15,13 @@ Si vienes de Angular, es parecido a los *environments* (`environment.ts` y `envi
 
 Se carga siempre.
 
-<<< @/../backend/src/main/resources/application.properties#L1-L7{3,7}
+<<< @/../backend/src/main/resources/application.properties#L1-L7{1,3,5,7}
 
 ### Línea a línea
 
 - **L1** — `spring.application.name=orders`: el nombre de la aplicación. Aparece en los logs y en herramientas de monitorización.
-- **L2** — Un comentario (empiezan por `#`) que recuerda para qué sirve la línea siguiente.
 - **L3** — `spring.profiles.default=memory`: el perfil que se activa **si no se activa ninguno**. Así, un simple `./mvnw spring-boot:run` usa el repositorio en memoria.
-- **L4** — Línea en blanco: solo separa visualmente.
 - **L5** — `springdoc.swagger-ui.path=/swagger-ui`: la URL donde se sirve la Swagger UI. Sin esta línea sería `/swagger-ui.html`.
-- **L6** — Otro comentario.
 - **L7** — `spring.profiles.group.postgres=jpa`: un **grupo de perfiles**. Significa "al activar `postgres`, activa también `jpa`". Así basta un solo interruptor para tener a la vez el adaptador de JPA y la conexión a Postgres.
 
 ::: warning `default` no es lo mismo que `active`
@@ -39,11 +36,9 @@ El nombre importa: `application-` + nombre del perfil. Spring lo carga **únicam
 
 ### Línea a línea
 
-- **L1** — Comentario: estos valores coinciden con el `docker-compose.yml` de la raíz, y se pueden sobrescribir con variables de entorno `SPRING_DATASOURCE_*`.
-- **L2** — `spring.datasource.url`: la dirección de la base de datos en formato JDBC: `jdbc:postgresql://<máquina>:<puerto>/<base>`. Aquí, Postgres en tu propia máquina, puerto 5432, base de datos `orders`.
+- **L2** — `spring.datasource.url`: la dirección de la base de datos en formato JDBC: `jdbc:postgresql://<máquina>:<puerto>/<base>`. Aquí, Postgres en tu propia máquina, puerto 5432, base de datos `orders`. Coincide con el `docker-compose.yml` de la raíz, y se puede sobrescribir con la variable de entorno `SPRING_DATASOURCE_URL`.
 - **L3** — `spring.datasource.username`: el usuario.
 - **L4** — `spring.datasource.password`: la contraseña.
-- **L5** — Comentario sobre la línea siguiente.
 - **L6** — `spring.jpa.hibernate.ddl-auto=update`: le dice a Hibernate qué hacer con las **tablas** al arrancar.
 
 | Valor de `ddl-auto` | Qué hace Hibernate |

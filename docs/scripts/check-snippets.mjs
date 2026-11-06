@@ -56,9 +56,11 @@ for (const page of pages) {
 }
 
 // --- 2. Cobertura de código mostrado ---
+// Líneas que la guía no necesita comentar: en blanco, llaves o etiquetas que solo cierran, comentarios.
 const isTrivial = (line, ext) =>
   /^\s*[})\];,]*\s*$/.test(line) ||
   /^\s*<\/[\w.:-]+>\s*$/.test(line) ||
+  /^\s*(\/\/|\/\*|\*|#|<!--)/.test(line) ||
   (ext === '.java' && /^\s*(package|import)\s/.test(line))
 
 const groups = [

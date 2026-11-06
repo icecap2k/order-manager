@@ -73,7 +73,6 @@ Es el único fichero Java sin lógica de negocio. Su trabajo es poner en marcha 
 - **L7** — `public class OrdersApplication`: la clase. Es `public` y se llama igual que el fichero, como exige Java.
 - **L9** — `public static void main(String[] args)`: el **punto de entrada** de cualquier programa Java, el que la JVM busca para empezar. `static` significa que se puede llamar sin crear antes un objeto; `void`, que no devuelve nada; `String[] args`, los argumentos de la línea de comandos.
 - **L10** — `SpringApplication.run(OrdersApplication.class, args);` arranca Spring: crea el contenedor de objetos, lee la configuración y levanta el servidor web embebido (Tomcat). `OrdersApplication.class` le dice cuál es la clase de configuración principal.
-- **L11 y L13** — Cierran el método y la clase.
 
 ::: tip El fichero usa tabuladores
 Si lo abres verás sangrado con tabuladores: lo generó Spring Initializr. El resto del código que escribimos nosotros usa 4 espacios. Es solo estética, pero explica la diferencia.
