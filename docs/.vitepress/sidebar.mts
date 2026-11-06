@@ -39,6 +39,17 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
+    text: '4 · API REST',
+    items: [
+      { text: 'DTOs y OrderMapper', link: '/guide/api/dtos-y-mapper' },
+      { text: 'OrderController', link: '/guide/api/controller' },
+      { text: 'El cableado', link: '/guide/api/cableado' },
+      { text: 'Validación y errores', link: '/guide/api/validacion-y-errores' },
+      { text: 'OpenAPI y Swagger UI', link: '/guide/api/openapi' },
+      { text: 'Tests web', link: '/guide/api/tests-web' }
+    ]
+  },
+  {
     text: 'Apéndices',
     items: [
       { text: 'Plan del proyecto', link: '/BACKLOG' },
