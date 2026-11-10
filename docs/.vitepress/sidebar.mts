@@ -72,6 +72,14 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
+    text: '8 · Frontend Angular',
+    items: [
+      { text: 'El proyecto y la capa de API', link: '/guide/angular/proyecto-y-api' },
+      { text: 'Los componentes', link: '/guide/angular/componentes' },
+      { text: 'Los tests del frontend', link: '/guide/angular/tests' }
+    ]
+  },
+  {
     text: 'Apéndices',
     items: [
       { text: 'Glosario Java ↔ TypeScript', link: '/guide/apendices/glosario' },

@@ -61,7 +61,9 @@ const isTrivial = (line, ext) =>
   /^\s*[})\];,]*\s*$/.test(line) ||
   /^\s*<\/[\w.:-]+>\s*$/.test(line) ||
   /^\s*(\/\/|\/\*|\*|#|<!--)/.test(line) ||
-  (ext === '.java' && /^\s*(package|import)\s/.test(line))
+  (ext === '.java' && /^\s*(package|import)\s/.test(line)) ||
+  (ext === '.ts' && /^\s*import\s/.test(line)) ||
+  (ext === '.py' && /^\s*(from|import)\s/.test(line))
 
 const groups = [
   {
@@ -70,10 +72,21 @@ const groups = [
     files: [
       ...walk(path.join(repoRoot, 'backend/src/main'), (f) => /\.(java|properties)$/.test(f)),
       path.join(repoRoot, 'backend/pom.xml'),
-      path.join(repoRoot, 'docker-compose.yml')
+      path.join(repoRoot, 'docker-compose.yml'),
+      ...walk(path.join(repoRoot, 'risk-service/src'), (f) => f.endsWith('.py') && fs.statSync(f).size > 0),
+      ...walk(path.join(repoRoot, 'frontend/src'), (f) => f.endsWith('.ts') && !/\.spec\.ts$|testing\.ts$/.test(f)),
+      path.join(repoRoot, 'frontend/proxy.conf.json')
     ]
   },
-  { name: 'Tests', required: false, files: walk(path.join(repoRoot, 'backend/src/test'), (f) => f.endsWith('.java')) }
+  {
+    name: 'Tests',
+    required: false,
+    files: [
+      ...walk(path.join(repoRoot, 'backend/src/test'), (f) => f.endsWith('.java')),
+      ...walk(path.join(repoRoot, 'risk-service/tests'), (f) => f.endsWith('.py') && fs.statSync(f).size > 0),
+      ...walk(path.join(repoRoot, 'frontend/src'), (f) => /\.spec\.ts$|testing\.ts$/.test(f))
+    ]
+  }
 ]
 
 let missingProduction = 0
@@ -86,7 +99,14 @@ for (const group of groups) {
     const set = shown.get(file) ?? new Set()
     const lines = lineCount(file)
     const missing = []
+    let inDoc = false
     lines.forEach((text, i) => {
+      if (ext === '.py') {
+        const quotes = (text.match(/"""/g) ?? []).length
+        const wasIn = inDoc
+        if (quotes % 2 === 1) inDoc = !inDoc
+        if (wasIn || quotes > 0) return
+      }
       if (isTrivial(text, ext)) return
       relevant++
       if (set.has(i + 1)) covered++

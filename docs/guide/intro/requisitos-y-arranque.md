@@ -8,7 +8,8 @@
 |---|---|---|
 | **JDK 21** | Compilar y ejecutar Java | Sí |
 | **Docker** (p. ej. Rancher Desktop) | Postgres local y tests con Testcontainers | No: sin Docker todo funciona con H2 en memoria |
-| **Node.js 18+** | Solo para esta guía (VitePress) | No |
+| **Node.js 22.22.3+** | El frontend Angular 22 y esta guía (VitePress) | No (con `nvm`: `nvm install 22`) |
+| **uv** | El servicio Python (instala Python 3.12 y las dependencias) | No |
 
 No necesitas instalar Maven: el proyecto trae el **Maven Wrapper** (`mvnw`), un script que descarga la versión de Maven adecuada la primera vez. Es el equivalente a usar `npx` en vez de una herramienta global.
 

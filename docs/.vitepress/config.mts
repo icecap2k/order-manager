@@ -11,7 +11,10 @@ const LANGUAGES: Record<string, string> = {
   '.xml': 'xml',
   '.properties': 'properties',
   '.yml': 'yaml',
-  '.yaml': 'yaml'
+  '.yaml': 'yaml',
+  '.py': 'python',
+  '.ts': 'typescript',
+  '.json': 'json'
 }
 
 /**

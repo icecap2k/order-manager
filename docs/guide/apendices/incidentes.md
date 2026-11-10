@@ -120,6 +120,16 @@ Hay una hipótesis razonable, **pero sin comprobar**: el editor (el servidor de 
 
 **Lección.** Dos, y son incómodas. La primera: **no filtres la salida cuando algo falla**; guarda el log entero y filtra después. La segunda: un fallo que no se repite no demuestra que no haya un problema, pero tampoco permite afirmar cuál es. Anotarlo como "causa desconocida" es más honesto, y más útil, que inventar una explicación.
 
+## 12. Angular 22 no se podía ni crear: Node demasiado viejo
+
+**Síntoma.** `npx @angular/cli new` terminó con `The Angular CLI requires a minimum Node.js version of v22.22.3 or v24.15.0 or v26.0.0`, tras varios avisos `EBADENGINE`. La máquina tenía la 22.13.1.
+
+**Causa.** La última versión de Angular exige una versión de Node más reciente que la instalada. No es un fallo del proyecto: es un requisito de la herramienta.
+
+**Arreglo.** Node lo gestiona `nvm`, así que bastó `nvm install 22` (quedó la 22.23.4) y `nvm alias default 22`, sin instalar nada global del sistema. Un detalle que despista: `nvm` es una **función de la terminal**, no un programa, y los scripts no la heredan; hay que ejecutar `source ~/.nvm/nvm.sh && nvm use 22` antes de `npm` o `npx`.
+
+**Lección.** Mira los requisitos de versión **antes** de crear el proyecto, y averigua cómo gestiona tu máquina cada herramienta (aquí `nvm`, no Homebrew) antes de instalar otra copia.
+
 ## El patrón común
 
 | Incidente | La suposición que fallaba |
@@ -132,5 +142,6 @@ Hay una hipótesis razonable, **pero sin comprobar**: el editor (el servidor de 
 | `<<<{1-3}` | "Las llaves seleccionan líneas" |
 | `curl 415` | "`zsh` divide las variables como `bash`" |
 | Fallo intermitente | "Si no se repite, no hay nada que aprender" |
+| Node viejo | "La última versión de una herramienta funciona con lo que ya tengo" |
 
 En todos los casos, lo que resolvió el problema no fue saber más Java, sino **medir en vez de suponer**.
