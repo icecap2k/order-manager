@@ -28,11 +28,18 @@ El front corre en `http://localhost:4200` y el backend en `http://localhost:8080
 
 Elegimos la segunda, porque no obliga a tocar el backend:
 
-<<< @/../frontend/proxy.conf.json#L1-L3{2}
+<<< @/../frontend/proxy.conf.js#L3-L9{4,5,6,7}
 
-- **L2** — Toda petición cuya ruta empiece por `/orders` se reenvía a `http://localhost:8080`. `"secure": false` solo indica que no se valida un certificado HTTPS (aquí no hay).
+- **L4** — Toda petición cuya ruta empiece por `/orders` se reenvía...
+- **L5** — ...a `http://localhost:8080`, donde está Spring.
+- **L6** — `"secure": false` solo indica que no se valida un certificado HTTPS (aquí no hay).
+- **L7** — `bypass`: una función que decide, petición a petición, si **no** reenviar. Si el navegador pide una **página** (su cabecera `Accept` incluye `text/html`), se sirve `/index.html` de Angular; las llamadas de `HttpClient` piden JSON y sí se reenvían.
 
-Y en `angular.json`, el servidor de desarrollo se configura para usar ese fichero con `"proxyConfig": "proxy.conf.json"`. Se comprobó así: `curl localhost:4200/orders` devolvió `[]` y un `200`, es decir, la respuesta del backend Java a través del puerto 4200.
+Y en `angular.json`, el servidor de desarrollo se configura para usar ese fichero con `"proxyConfig": "proxy.conf.js"`. Se comprobó así: `curl -H 'Accept: application/json' localhost:4200/orders` devuelve la respuesta del backend Java a través del puerto 4200.
+
+::: danger Un fallo real que tuvo la primera versión
+La primera versión del proxy era un JSON sin `bypass`, y **todo** lo que empezara por `/orders` iba a Java. Funcionaba al navegar desde la lista, pero si escribías `localhost:4200/orders` o **recargabas** la página de un detalle (`/orders/<id>`), el navegador pedía esa URL como página y el proxy la enviaba al backend: salía la *Whitelabel Error Page* de Spring o el JSON de la API, no la aplicación. Lo detectó quien probaba la app escribiendo la URL, no los tests. La causa: la ruta de la API (`/orders`) y la ruta de la pantalla coinciden. Con `bypass` se distingue por el tipo de petición. La alternativa más limpia a largo plazo es que la API cuelgue de un prefijo propio (`/api/orders`).
+:::
 
 ::: info Solo para desarrollo
 El proxy existe únicamente en `ng serve`. En producción habría que servir el front y la API desde el mismo dominio (con un *reverse proxy*) o configurar CORS. Eso entra en la épica de Docker Compose.

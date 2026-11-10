@@ -75,7 +75,7 @@ const groups = [
       path.join(repoRoot, 'docker-compose.yml'),
       ...walk(path.join(repoRoot, 'risk-service/src'), (f) => f.endsWith('.py') && fs.statSync(f).size > 0),
       ...walk(path.join(repoRoot, 'frontend/src'), (f) => f.endsWith('.ts') && !/\.spec\.ts$|testing\.ts$/.test(f)),
-      path.join(repoRoot, 'frontend/proxy.conf.json')
+      path.join(repoRoot, 'frontend/proxy.conf.js')
     ]
   },
   {
