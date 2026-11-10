@@ -6,3 +6,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 .coverage
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
