@@ -70,27 +70,26 @@ El proxy existe únicamente en `ng serve`. En producción habría que servir el 
 - **L6-L10** — La plantilla va **en línea** (`template`), no en un fichero aparte, porque es de dos líneas: una cabecera con enlace a la raíz y un `<router-outlet />` donde se pintan las páginas.
 - **L12** — La clase está vacía: no hay estado ni lógica.
 
-## Los tipos: el contrato de la API en TypeScript
+## Los tipos: generados desde el contrato
 
-<<< @/../frontend/src/app/orders/order.model.ts#L1-L37{2,7,14,16,24,31,33}
+<<< @/../frontend/src/app/orders/order.model.ts#L1-L12{1,4,6,7,8,9,10,11,12}
 
-Cada interfaz refleja un `record` del backend:
+Estos tipos **no se escriben a mano**: se derivan de `src/app/api/schema.d.ts`, un fichero que genera la herramienta `openapi-typescript` a partir de `contract/openapi.json` (el contrato que publica el backend; ver el [capítulo 9](../integracion/contrato)).
 
-| TypeScript | Java |
-|---|---|
-| `Money` (L2) | `MoneyResponse(BigDecimal amount, String currency)` |
-| `OrderLine` (L7) | `LineResponse` |
-| `OrderStatus` (L14) | el enum `OrderStatus` |
-| `Order` (L16) | `OrderResponse` |
-| `AddLineRequest` (L24) | `AddLineRequest` |
-| `RiskLevel`, `Risk` (L31, L33) | `RiskAssessor.Level` y `RiskResponse` |
+- **L1** — Importa `components`, el tipo generado que contiene todos los esquemas del contrato.
+- **L4** — Atajo local para `components['schemas']`.
+- **L6-L8** — `Money`, `OrderLine` y `Order` son alias de `MoneyResponse`, `LineResponse` y `OrderResponse` de Java. Mantenemos los nombres del dominio para que el resto de la aplicación no cambie.
+- **L9** — `OrderStatus` se deriva de `Order['status']`: es la unión `'CREATED' | 'CONFIRMED' | 'SHIPPED' | 'CANCELLED'`, que sale de la anotación `allowableValues` del DTO Java. El compilador no deja escribir un estado que no exista.
+- **L10-L11** — `Risk` y `RiskLevel` salen de `RiskResponse`.
+- **L12** — `AddLineRequest` es el cuerpo que enviamos.
 
-- **L14** — `OrderStatus` es un **tipo unión** de cadenas, el equivalente TypeScript de un enum de Java. El compilador no deja escribir un estado que no exista.
-- **L3 y L27** — `amount` y `unitPrice` son `number`. En Java son `BigDecimal` y en el JSON viajan como números; JavaScript los guarda como `float`. Para **mostrar** importes sirve, pero el front **nunca calcula** con ellos: los totales los calcula el backend, con aritmética exacta.
+El fichero generado se regenera con `npm run gen:api` y **se versiona**, para que el frontend compile sin necesitar el backend.
 
-::: warning Tipos escritos a mano
-Estas interfaces se escribieron leyendo los DTOs de Java. Si el backend cambia un campo, **nada avisa** al front hasta que falle en ejecución. El contrato OpenAPI compartido (pendiente en la épica 7) permitiría **generar** estos tipos y que el compilador detecte la discrepancia.
+::: tip Lo que ganamos
+Si el backend cambia un campo (por ejemplo, renombra `lines` a `items`), el test de contrato de Java falla hasta que se actualiza `contract/openapi.json`; al regenerar los tipos, **cada uso de `order.lines` deja de compilar**. El error aparece en la compilación, no en producción.
 :::
+
+- **`amount` y `unitPrice` son `number`.** En Java son `BigDecimal` y en el JSON viajan como números; JavaScript los guarda como `float`. Para **mostrar** importes sirve, pero el front **nunca calcula** con ellos: los totales los calcula el backend, con aritmética exacta.
 
 ## `OrdersApi`: el único que habla HTTP
 

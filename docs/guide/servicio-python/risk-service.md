@@ -76,7 +76,7 @@ uv run uvicorn risk_service.main:app --port 8001   # arranca el servidor
 - **L27-L30** — `AssessResponse`: lo que se devuelve.
 
 ::: warning Dos validaciones, un solo contrato
-Las reglas están **duplicadas a propósito**: Java valida antes de llamar y Python valida lo que recibe. Cada servicio debe defenderse solo, no fiarse de quien lo llama. El coste es que si una regla cambia hay que tocar los dos sitios; por eso en la épica 7 queda pendiente compartir un contrato OpenAPI.
+Las reglas están **duplicadas a propósito**: Java valida antes de llamar y Python valida lo que recibe. Cada servicio debe defenderse solo, no fiarse de quien lo llama. El coste es que si una regla cambia hay que tocar los dos sitios; el contrato OpenAPI compartido de la [épica 7](../integracion/contrato) cubre la API Java ↔ Angular, pero **esta duplicación Java ↔ Python sigue sin vigilarse automáticamente**.
 :::
 
 <<< @/../risk-service/src/risk_service/api/routes.py#L1-L13{1,3,4,6,9,10,11,12,13}

@@ -80,6 +80,13 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
+    text: '9 · Integración',
+    items: [
+      { text: 'El contrato OpenAPI compartido', link: '/guide/integracion/contrato' },
+      { text: 'Docker Compose: todo con un comando', link: '/guide/integracion/compose' }
+    ]
+  },
+  {
     text: 'Apéndices',
     items: [
       { text: 'Glosario Java ↔ TypeScript', link: '/guide/apendices/glosario' },

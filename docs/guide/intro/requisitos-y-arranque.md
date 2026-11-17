@@ -63,14 +63,14 @@ Otras direcciones útiles:
 Desde la **raíz del repositorio** (donde está `docker-compose.yml`) se levanta la base de datos, y desde `backend/` se arranca la aplicación con el perfil `postgres`:
 
 ```bash
-docker compose up -d
+docker compose up -d --wait postgres
 ```
 
 ```bash
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
 ```
 
-Los datos sobreviven a reiniciar la aplicación. Para borrar la base de datos y empezar limpio:
+Los datos sobreviven a reiniciar la aplicación. (`docker compose up --build` sin nombrar servicios arranca **los cuatro**; ver el [capítulo 9](/guide/integracion/compose).) Para borrar la base de datos y empezar limpio:
 
 ```bash
 docker compose down -v

@@ -44,4 +44,4 @@ Estado: ✅ hecho · 🔄 en curso · ⬜ pendiente
 - ✅ D.7 Capítulo 6 (refactor de paquetes) y apéndices (glosario, incidentes, preguntas de repaso)
 
 ## Futuro
-E5 Python/FastAPI ✅ (`risk-service/`: POST /risk/assess, 18 tests pytest) · E6 Angular ✅ (`frontend/`: lista, detalle, formulario reactivo, riesgo; 23 tests Vitest; proxy a :8080) · E7 Integración: cliente HTTP Java → Python ✅ (`GET /orders/{id}/risk`, 107 tests); pendiente: OpenAPI compartido y Docker Compose
+E5 Python/FastAPI ✅ (`risk-service/`: POST /risk/assess, 18 tests pytest) · E6 Angular ✅ (`frontend/`: lista, detalle, formulario reactivo, riesgo; 23 tests Vitest; proxy a :8080) · E7 Integración ✅: cliente HTTP Java → Python (`GET /orders/{id}/risk`), contrato OpenAPI compartido (`contract/openapi.json`, test de contrato, tipos de Angular generados; 108 tests Java) y Docker Compose con los 4 servicios. Pendiente: contrato Java ↔ Python automático, healthchecks de backend/frontend

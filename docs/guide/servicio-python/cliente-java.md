@@ -91,16 +91,17 @@ En L35 se captura también `NullPointerException`. Es para el caso en que el ser
 
 ## El endpoint y el error 503
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L89-L92{89,90,91}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/OrderController.java#L112-L119{112,113,114,115,116,117,118}
 
-- **L89** — `@GetMapping("/{id}/risk")`: atiende `GET /orders/{id}/risk`.
-- **L90** — Recibe el `id` de la ruta y devuelve un `RiskResponse`.
-- **L91** — Llama al caso de uso y convierte el resultado con `RiskResponse.from(...)`.
+- **L112-L115** — Las anotaciones de respuesta: `200`, `400`, `404` y `503` (el servicio Python no responde).
+- **L116** — `@GetMapping("/{id}/risk")`: atiende `GET /orders/{id}/risk`.
+- **L117** — Recibe el `id` de la ruta y devuelve un `RiskResponse`.
+- **L118** — Llama al caso de uso y convierte el resultado con `RiskResponse.from(...)`.
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/dto/RiskResponse.java#L6-L11{6,8,9}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/dto/RiskResponse.java#L7-L12{7,8,10,11}
 
-- **L6** — `RiskResponse`: el DTO de salida, un `record` de tres campos. El nivel viaja como `String`, no como el `enum` del puerto, para que el contrato HTTP no dependa de un tipo interno.
-- **L8-L9** — Método estático que traduce el `Assessment` del puerto a este DTO (`level().name()` convierte el enum en texto). Es la misma idea que `OrderMapper`, pero para un solo tipo.
+- **L7-L8** — `RiskResponse`: el DTO de salida, un `record` de tres campos. El nivel viaja como `String`, no como el `enum` del puerto, para que el contrato HTTP no dependa de un tipo interno; `@Schema(allowableValues = ...)` documenta los tres valores posibles en la especificación.
+- **L10-L11** — Método estático que traduce el `Assessment` del puerto a este DTO (`level().name()` convierte el enum en texto). Es la misma idea que `OrderMapper`, pero para un solo tipo.
 
 <<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/ApiExceptionHandler.java#L25-L28{25,26,27}
 
@@ -125,7 +126,7 @@ Y con un id de pedido que no existe: **404**, sin llegar a llamar a Python.
 
 ## Los tests
 
-Se añadieron **8 tests**, y el total del backend es ahora **107, ninguno saltado**, con cobertura de **99,2 %** de líneas y **100 %** de ramas.
+Se añadieron **8 tests**, y el total del backend pasó a **107, ninguno saltado** (108 tras añadir el test de contrato en el [capítulo 9](../integracion/contrato)), con cobertura de **99,2 %** de líneas y **100 %** de ramas.
 
 - `AssessOrderRiskTest` (2, con Mockito): delega el pedido cargado en el puerto, y si el pedido no existe falla **sin llamar al servicio** (`verifyNoInteractions`).
 - `HttpRiskAssessorTest` (3): usa `MockRestServiceServer`, un servidor HTTP **simulado** dentro del test. Comprueba que la petición sale como POST a `/risk/assess` con el JSON en camelCase (`productId`, `unitPrice`...), que la respuesta se interpreta bien, y que un error 500 o un cuerpo vacío acaban en `RiskServiceUnavailableException`.
@@ -142,7 +143,7 @@ Se añadieron **8 tests**, y el total del backend es ahora **107, ninguno saltad
 - **L58** — `server.verify()` confirma que la petición esperada **realmente se hizo**.
 
 ::: warning Lo que estos tests no garantizan
-El adaptador se prueba contra un servidor **simulado por nosotros**: si entendemos mal el contrato del servicio Python, el test pasará igualmente. Lo que sí demuestra que el contrato real coincide es la prueba manual de arriba (200 con datos reales). Un **contrato OpenAPI compartido**, que sigue pendiente, haría que esa comprobación fuera automática.
+El adaptador se prueba contra un servidor **simulado por nosotros**: si entendemos mal el contrato del servicio Python, el test pasará igualmente. Lo que sí demuestra que el contrato real coincide es la prueba manual de arriba (200 con datos reales). Un contrato OpenAPI también para este tramo haría que esa comprobación fuera automática; el [capítulo 9](../integracion/contrato) lo hace para Java ↔ Angular, pero **no** para Java ↔ Python, que sigue pendiente.
 :::
 
 ## Para comprobar lo que has entendido

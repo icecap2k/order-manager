@@ -12,9 +12,9 @@ Es como un `package.json` con los scripts y las dependencias de infraestructura:
 
 ## El fichero, línea a línea
 
-<<< @/../docker-compose.yml#L4-L23{4,5,6,7,9,10,11,13,15,17,18,19,20,23}
+<<< @/../docker-compose.yml#L4-L20{4,5,6,7,9,10,11,13,15,17,18,19,20}
 
-- **L4** — `services:`: la clave que lista los contenedores que Compose debe gestionar. Aquí, uno solo.
+- **L4** — `services:`: la clave que lista los contenedores que Compose debe gestionar. Aquí empezó siendo uno solo; en el [capítulo 9](../integracion/compose) se añaden tres más.
 - **L5** — `postgres:`: el nombre de nuestro servicio.
 - **L6** — `image: postgres:16-alpine`: la imagen oficial de PostgreSQL versión 16, en su variante *alpine* (basada en una distribución mínima de Linux, mucho más pequeña).
 - **L7** — `container_name: orders-postgres`: un nombre fijo para el contenedor. Sin él, Compose inventaría uno; así podemos escribir `docker exec orders-postgres ...`.
@@ -22,7 +22,10 @@ Es como un `package.json` con los scripts y las dependencias de infraestructura:
 - **L12-L13** — `ports: - "5432:5432"`: publica el puerto del contenedor en tu máquina, con la forma `puerto-de-tu-máquina:puerto-del-contenedor`. Gracias a ello, la aplicación se conecta a `localhost:5432`. Va entre comillas a propósito: YAML podría interpretar `a:b` como un número en base 60.
 - **L14-L15** — `volumes: - orders-data:/var/lib/postgresql/data`: monta el **volumen** `orders-data` en la carpeta donde Postgres guarda sus datos. Es lo que hace que **los datos sobrevivan** aunque borres el contenedor.
 - **L16-L20** — `healthcheck`: cómo saber si el servicio está **sano**. Cada 5 segundos (L18) se ejecuta dentro del contenedor `pg_isready -U orders -d orders` (L17), un comando que dice si Postgres acepta conexiones; si tarda más de 3 segundos (L19) cuenta como fallo, y tras 10 fallos seguidos (L20) se declara no sano. Permite que `docker compose up --wait` espere hasta que la base de datos esté lista.
-- **L22-L23** — El `volumes:` de nivel superior **declara** el volumen con nombre `orders-data` que se usó en L15.
+
+<<< @/../docker-compose.yml#L51-L52{51,52}
+
+- **L51-L52** — El `volumes:` de nivel superior (al final del fichero) **declara** el volumen con nombre `orders-data` que se usó en L15.
 
 ## Conectar la aplicación
 

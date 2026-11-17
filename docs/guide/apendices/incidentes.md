@@ -130,6 +130,16 @@ Hay una hipótesis razonable, **pero sin comprobar**: el editor (el servidor de 
 
 **Lección.** Mira los requisitos de versión **antes** de crear el proyecto, y averigua cómo gestiona tu máquina cada herramienta (aquí `nvm`, no Homebrew) antes de instalar otra copia.
 
+## 13. Instalar `openapi-typescript` rompió Vitest
+
+**Síntoma.** `npm i -D openapi-typescript` falló con `ERESOLVE` (la herramienta pide TypeScript 5 y el proyecto usa el 6). Con `--legacy-peer-deps` se instaló, pero después `ng test` dio `The vitest package was not found`.
+
+**Causa.** Ese modo ignora las dependencias de pares, y al reescribir el árbol dejó fuera `vite`, que Vitest necesita. Lo comprobé con `node -e "import('vitest/node')"`: `Cannot find package 'vite'`. El paquete `vitest` sí estaba en `node_modules`, así que el mensaje de Angular despistaba.
+
+**Arreglo.** Restaurar `package-lock.json` desde git, añadir a `package.json` un bloque `overrides` que obliga a la herramienta a usar el TypeScript del proyecto, y ejecutar un `npm install` normal. Resultado: build y 23 tests en verde.
+
+**Lección.** `--legacy-peer-deps` no es un atajo inocuo: cambia lo que se instala. Tras tocar dependencias, **vuelve a ejecutar los tests**, no solo el build.
+
 ## El patrón común
 
 | Incidente | La suposición que fallaba |

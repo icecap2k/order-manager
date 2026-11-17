@@ -74,8 +74,12 @@ const groups = [
       path.join(repoRoot, 'backend/pom.xml'),
       path.join(repoRoot, 'docker-compose.yml'),
       ...walk(path.join(repoRoot, 'risk-service/src'), (f) => f.endsWith('.py') && fs.statSync(f).size > 0),
-      ...walk(path.join(repoRoot, 'frontend/src'), (f) => f.endsWith('.ts') && !/\.spec\.ts$|testing\.ts$/.test(f)),
-      path.join(repoRoot, 'frontend/proxy.conf.js')
+      ...walk(path.join(repoRoot, 'frontend/src'), (f) => f.endsWith('.ts') && !/\.spec\.ts$|testing\.ts$|\.d\.ts$/.test(f)),
+      path.join(repoRoot, 'frontend/proxy.conf.js'),
+      path.join(repoRoot, 'frontend/nginx.conf'),
+      path.join(repoRoot, 'backend/Dockerfile'),
+      path.join(repoRoot, 'risk-service/Dockerfile'),
+      path.join(repoRoot, 'frontend/Dockerfile')
     ]
   },
   {

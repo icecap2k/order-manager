@@ -36,9 +36,9 @@ Son tres `record`, uno dentro de otro, igual que el JSON que producen.
 
 ### `OrderResponse`
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/dto/OrderResponse.java#L6-L7{6,7}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/dto/OrderResponse.java#L7-L12{7,8,9,10,11,12}
 
-- **L6-L7** — El pedido completo. La cabecera del `record` ocupa dos líneas por legibilidad, pero es una sola declaración. Cinco componentes: el `id` (un `UUID`, que viaja como cadena), la moneda y el **estado como `String`** (no como el enum `OrderStatus`: la API no depende del tipo de Java), la lista de líneas y el total.
+- **L7-L12** — El pedido completo. La cabecera del `record` ocupa varias líneas por legibilidad, pero es una sola declaración. Cinco componentes: el `id` (un `UUID`, que viaja como cadena), la moneda y el **estado como `String`** (no como el enum `OrderStatus`: la API no depende del tipo de Java), la lista de líneas y el total. La anotación `@Schema(allowableValues = ...)` del estado no cambia el JSON: solo hace que la especificación OpenAPI declare los cuatro valores posibles, y de ahí el tipo `OrderStatus` de Angular.
 
 Este es el JSON real que devuelve la API al añadir una línea (los identificadores cambian en cada ejecución):
 

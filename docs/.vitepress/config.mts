@@ -11,6 +11,7 @@ const LANGUAGES: Record<string, string> = {
   '.xml': 'xml',
   '.properties': 'properties',
   '.yml': 'yaml',
+  '.conf': 'nginx',
   '.yaml': 'yaml',
   '.py': 'python',
   '.ts': 'typescript',
@@ -46,7 +47,7 @@ function expandSlice(rel: string, fromText: string, toText: string | undefined, 
       if (a < from || b > to) throw new Error(`Resaltado ${part} fuera del rango L${from}-L${to} de ${rel}`)
       return a === b ? `${a - from + 1}` : `${a - from + 1}-${b - from + 1}`
     })
-  const language = LANGUAGES[path.extname(file)] ?? 'text'
+  const language = path.basename(file) === 'Dockerfile' ? 'docker' : (LANGUAGES[path.extname(file)] ?? 'text')
   const marks = relative.length ? ` {${relative.join(',')}}` : ''
   // VitePress solo pinta títulos dentro de grupos de pestañas: la cabecera con fichero y líneas es propia.
   const shown = path.relative(repoRoot, file).replace(/^backend\/src\/(main|test)\/java\/com\/plainconcepts\/orders\//, '$1 · …/orders/')

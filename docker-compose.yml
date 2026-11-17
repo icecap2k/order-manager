@@ -1,6 +1,6 @@
-# Local PostgreSQL for the "postgres" profile. Credentials are local-dev only.
-#   docker compose up -d
-#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres      (from backend/)
+# Whole system with one command:  docker compose up --build
+#   Angular (nginx) http://localhost:4200 -> Java API http://localhost:8080 -> Python risk-service (internal)
+# Credentials are local-dev only.
 services:
   postgres:
     image: postgres:16-alpine
@@ -18,6 +18,35 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  risk-service:
+    build: ./risk-service
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/orders
+      RISK_SERVICE_BASE_URL: http://risk-service:8001
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      risk-service:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
 
 volumes:
   orders-data:

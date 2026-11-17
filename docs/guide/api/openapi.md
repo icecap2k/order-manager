@@ -1,6 +1,6 @@
 # OpenAPI y Swagger UI
 
-> **Objetivo de esta página:** ver cómo la API se documenta sola, qué genera exactamente `springdoc` a partir de los controllers, y dónde la documentación automática se queda corta.
+> **Objetivo de esta página:** ver cómo la API se documenta sola, qué genera exactamente `springdoc` a partir de los controllers, y cómo la completamos a mano para que sea un contrato fiable.
 
 ## Qué es OpenAPI
 
@@ -19,72 +19,73 @@ Con la aplicación arrancada, hay dos direcciones:
 | <http://localhost:8080/swagger-ui> | La interfaz interactiva |
 | <http://localhost:8080/v3/api-docs> | La especificación en JSON |
 
-## Lo único que escribimos: el título
+## Lo que escribimos nosotros: título y reglas globales
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/config/OpenApiConfig.java#L8-L19{8,9,11,12,13,14,15,16,17}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/config/OpenApiConfig.java#L10-L31{10,11,13,14,15,16,17,18,19,23,24,25,26,27,28,29,30}
 
 ### Línea a línea
 
-- **L8** — `@Configuration`: la clase define beans, como `OrdersConfig`.
-- **L9** — `public class OpenApiConfig`.
-- **L11** — `@Bean`: registra el objeto que devuelve el método. springdoc busca un bean de tipo `OpenAPI` y lo usa como base de la especificación.
-- **L12** — `OpenAPI ordersOpenApi()`: el método que lo fabrica.
-- **L13** — `new OpenAPI()`: el objeto raíz de la especificación.
-- **L14** — `.info(new Info()...)`: la sección de información general, construida con un estilo **fluido**: cada método devuelve el objeto, así que se encadenan.
-- **L15-L17** — El título (`"Order Manager API"`), la versión (`"0.0.1"`) y una descripción.
+- **L10-L11** — `@Configuration` y la clase: define beans, como `OrdersConfig`.
+- **L13-L14** — `@Bean OpenAPI ordersOpenApi()`: springdoc busca un bean de tipo `OpenAPI` y lo usa como base de la especificación.
+- **L15-L19** — Construye el objeto raíz con estilo **fluido** (cada método devuelve el objeto): el título (`"Order Manager API"`), la versión y una descripción.
+- **L23-L24** — `@Bean OpenApiCustomizer`: un gancho de springdoc que recibe la especificación **ya generada** y puede retocarla.
+- **L25** — Recorre todos los esquemas (`components.schemas`): uno por cada DTO.
+- **L26** — Solo los que acaban en `Response` (los DTOs de salida) y que tengan propiedades.
+- **L27** — Los marca **todos los campos como obligatorios**. Nuestras respuestas nunca llevan `null`, pero springdoc no lo sabe y por defecto los declara opcionales. Sin esto, el cliente generado tendría `id?: string` y tendría que comprobar nulos que nunca llegan.
 
-Todo lo demás (rutas, parámetros, esquemas) lo deduce springdoc del código.
+El resto (rutas, parámetros, esquemas) lo deduce springdoc del código, con una excepción importante: las respuestas, que veremos ahora.
 
-## Qué genera springdoc, en realidad
+## Qué genera springdoc, y qué tuvimos que anotar
 
-Esto es lo que produce de verdad la aplicación (OpenAPI 3.1):
+Con solo controllers y DTOs, springdoc generaba esto (lo comprobamos al abrir `/v3/api-docs`):
 
-| Operación | Nombre (`operationId`) | Respuestas documentadas |
-|---|---|---|
-| `GET /orders` | `list` | `200` |
-| `POST /orders` | `create` | `200` |
-| `GET /orders/{id}` | `get` | `200` |
-| `POST /orders/{id}/lines` | `addLine` | `200` |
-| `POST /orders/{id}/confirm` | `confirm` | `200` |
-| `POST /orders/{id}/cancel` | `cancel` | `200` |
+- **`POST /orders` aparecía con respuesta `200`, y en realidad devuelve `201`.** springdoc deduce el código de la firma del método y no ve que dentro usamos `ResponseEntity.created(...)`.
+- **No aparecía ningún error.** Los `400`, `404`, `409` y `503` salen de `ApiExceptionHandler`, no de los controllers, y springdoc no los relaciona con cada endpoint.
 
-Y cinco esquemas, uno por cada DTO: `CreateOrderRequest`, `AddLineRequest`, `OrderResponse`, `LineResponse` y `MoneyResponse`. El nombre de cada operación sale del nombre del método Java del controller.
+La corrección es anotar cada método del controller con `@ApiResponse` (ver la [página del controller](./controller#documentar-las-respuestas)). Ahora la especificación dice lo que ocurre de verdad:
 
-## Dónde se queda corta
+| Operación | Respuestas documentadas |
+|---|---|
+| `GET /orders` | `200` |
+| `POST /orders` | `201`, `400` |
+| `GET /orders/{id}` | `200`, `400`, `404` |
+| `POST /orders/{id}/lines` | `200`, `400`, `404`, `409` |
+| `POST /orders/{id}/confirm` | `200`, `400`, `404`, `409` |
+| `POST /orders/{id}/cancel` | `200`, `400`, `404`, `409` |
+| `GET /orders/{id}/risk` | `200`, `400`, `404`, `503` |
 
-::: warning La documentación automática solo ve lo que el código dice "de frente"
-Mira la tabla con atención:
+Y siete esquemas: `CreateOrderRequest`, `AddLineRequest`, `OrderResponse`, `LineResponse`, `MoneyResponse`, `RiskResponse` y `ProblemDetail` (el formato de todos los errores).
 
-- **`POST /orders` aparece con respuesta `200`, y en realidad devuelve `201`.** springdoc no sabe que dentro del método usamos `ResponseEntity.created(...)`: lo deduce de la firma y asume el código por defecto. La documentación **contradice** el comportamiento real.
-- **No aparece ningún error.** Los `400`, `404` y `409` que vimos en la página anterior no existen en la especificación, porque salen de `ApiExceptionHandler`, no de los controllers.
-- **No hay descripciones por endpoint.** No hemos añadido anotaciones de OpenAPI (`@Operation`, `@ApiResponse`, `@Schema`).
+::: warning Un detalle que costó descubrir
+Al añadir `@ApiResponse` para los errores, **desaparecieron los `200`** de esos endpoints: en cuanto declaras alguna respuesta a mano, springdoc deja de añadir la de por defecto. Hubo que declarar también el `200` explícitamente. Lo vimos al listar las respuestas por operación tras el primer intento; sin esa comprobación, la especificación habría quedado sin el caso de éxito.
 :::
 
-Para que la documentación fuera fiel habría que anotarla a mano. Es un buen ejercicio, pero también una lección importante: **una documentación generada es tan buena como la información que le das**, y conviene contrastarla con el comportamiento real (por eso en esta guía mostramos respuestas capturadas de la aplicación en marcha).
+## Del documento al contrato
 
-## Su test
+Una especificación generada en cada arranque es documentación; para que sea un **contrato** hay que **fijarla en un fichero** que los demás consuman. Es `contract/openapi.json`, en la raíz del repositorio, y de él se generan los tipos del frontend (ver [capítulo 9, contrato compartido](../integracion/contrato)).
 
-<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OpenApiDocsTest.java#L13-L28{13,14,20,21,22,23,24,25,26,27}
+## Sus tests
 
-- **L13-L14** — `@SpringBootTest` levanta la aplicación completa y `@AutoConfigureMockMvc` prepara un `MockMvc` para hacerle peticiones sin abrir un puerto. Los dos se explican en la [página de tests web](./tests-web).
-- **L20-L21** — `@Test` y el nombre: "la documentación describe los endpoints de pedidos".
-- **L22** — Hace `GET /v3/api-docs`.
-- **L23** — Espera un `200`.
-- **L24** — `jsonPath("$.info.title").value("Order Manager API")`: comprueba que el título es el configurado. `jsonPath` navega el JSON de la respuesta: `$` es la raíz.
-- **L25-L27** — Comprueba que existen tres rutas en `paths`. Como las rutas contienen caracteres especiales (`/`, `{`), se acceden con corchetes y comillas: `$.paths['/orders/{id}/confirm']`.
+<<< @/../backend/src/test/java/com/plainconcepts/orders/infrastructure/web/OpenApiDocsTest.java#L20-L35{20,21,27,28,29,30,31,32,33,34}
 
-Es un test **modesto**: comprueba que la documentación existe y menciona las rutas principales, pero no su contenido. No habría detectado el defecto del `201` de arriba.
+- **L20-L21** — `@SpringBootTest` levanta la aplicación completa y `@AutoConfigureMockMvc` prepara un `MockMvc` para hacerle peticiones sin abrir un puerto. Se explican en la [página de tests web](./tests-web).
+- **L27-L28** — `@Test` y el nombre: "la documentación describe los endpoints de pedidos".
+- **L29-L30** — Hace `GET /v3/api-docs` y espera un `200`.
+- **L31** — `jsonPath("$.info.title")`: comprueba el título. `jsonPath` navega el JSON de la respuesta: `$` es la raíz.
+- **L32-L34** — Comprueba que existen tres rutas en `paths`. Como contienen caracteres especiales (`/`, `{`), se acceden con corchetes y comillas.
+
+Este primer test es **modesto**: comprueba que la documentación existe, no su contenido. Por eso hay un segundo test, que sí vigila el contenido (se explica en el [capítulo 9](../integracion/contrato)).
 
 ## Para comprobar lo que has entendido
 
 ::: details 1. ¿Quién genera la especificación OpenAPI: nosotros o springdoc?
-Casi toda la genera springdoc leyendo controllers y DTOs. Nosotros solo aportamos el título, la versión y la descripción en `OpenApiConfig`.
+Casi toda la genera springdoc leyendo controllers y DTOs. Nosotros aportamos el título, la versión, las respuestas (`@ApiResponse`) y la regla de campos obligatorios.
 :::
 
-::: details 2. ¿Por qué `POST /orders` figura con `200` si realmente devuelve `201`?
-Porque springdoc deduce la respuesta de la firma del método (`ResponseEntity<OrderResponse>`) y no ve que dentro se usa `created(...)`. Habría que anotar el endpoint a mano (`@ApiResponse(responseCode = "201")`) para que fuera exacto.
+::: details 2. ¿Por qué `POST /orders` figuraba con `200` si realmente devuelve `201`?
+Porque springdoc deduce la respuesta de la firma del método (`ResponseEntity<OrderResponse>`) y no ve que dentro se usa `created(...)`. Hay que anotar el endpoint con `@ApiResponse(responseCode = "201")`.
 :::
 
-::: details 3. ¿Por qué no aparecen los errores 400, 404 y 409 en la especificación?
-Porque se generan en `ApiExceptionHandler`, no en los controllers, y springdoc documenta lo que ve en los controllers.
+::: details 3. ¿Por qué no aparecían los errores 400, 404 y 409 en la especificación?
+Porque se generan en `ApiExceptionHandler`, no en los controllers, y springdoc documenta lo que ve en los controllers. Hay que declararlos en cada método.
 :::

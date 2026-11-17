@@ -29,13 +29,13 @@ Antes de que una petición llegue al caso de uso, se comprueban sus datos con **
 
 ### `AddLineRequest`
 
-<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/dto/AddLineRequest.java#L10-L14{11,12,13,14}
+<<< @/../backend/src/main/java/com/plainconcepts/orders/infrastructure/web/dto/AddLineRequest.java#L11-L15{11,12,13,14,15}
 
-- **L10** — La cabecera del `record`, con cuatro componentes.
-- **L11** — `@NotBlank String productId`: el producto no puede ser vacío.
-- **L12** — `@Positive int quantity`: la cantidad debe ser **mayor que cero**.
-- **L13** — `@NotNull @PositiveOrZero BigDecimal unitPrice`: el precio no puede faltar (`@NotNull`) y debe ser **cero o más** (`@PositiveOrZero`; un precio de 0 es válido, igual que en `Money`).
-- **L14** — `currency`: igual que en `CreateOrderRequest`.
+- **L11** — La cabecera del `record`, con cuatro componentes.
+- **L12** — `@NotBlank String productId`: el producto no puede ser vacío.
+- **L13** — `@Positive int quantity`: la cantidad debe ser **mayor que cero**. El `@Schema(requiredMode = REQUIRED)` solo afecta a la documentación OpenAPI: un `int` primitivo no puede ser nulo, pero springdoc no lo marcaba como obligatorio y el cliente generado lo veía opcional.
+- **L14** — `@NotNull @PositiveOrZero BigDecimal unitPrice`: el precio no puede faltar (`@NotNull`) y debe ser **cero o más** (`@PositiveOrZero`; un precio de 0 es válido, igual que en `Money`).
+- **L15** — `currency`: igual que en `CreateOrderRequest`.
 
 ### Qué ve el cliente
 

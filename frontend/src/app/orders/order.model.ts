@@ -1,37 +1,12 @@
-// Tipos que reflejan el JSON de la API Java (OrderResponse, LineResponse, MoneyResponse, RiskResponse).
-export interface Money {
-  amount: number;
-  currency: string;
-}
+import type { components } from '../api/schema';
 
-export interface OrderLine {
-  productId: string;
-  quantity: number;
-  unitPrice: Money;
-  subtotal: Money;
-}
+// Tipos derivados del contrato OpenAPI (contract/openapi.json). Regenerar con `npm run gen:api`.
+type Schemas = components['schemas'];
 
-export type OrderStatus = 'CREATED' | 'CONFIRMED' | 'SHIPPED' | 'CANCELLED';
-
-export interface Order {
-  id: string;
-  currency: string;
-  status: OrderStatus;
-  lines: OrderLine[];
-  total: Money;
-}
-
-export interface AddLineRequest {
-  productId: string;
-  quantity: number;
-  unitPrice: number;
-  currency: string;
-}
-
-export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH';
-
-export interface Risk {
-  score: number;
-  level: RiskLevel;
-  reasons: string[];
-}
+export type Money = Schemas['MoneyResponse'];
+export type OrderLine = Schemas['LineResponse'];
+export type Order = Schemas['OrderResponse'];
+export type OrderStatus = Order['status'];
+export type Risk = Schemas['RiskResponse'];
+export type RiskLevel = Risk['level'];
+export type AddLineRequest = Schemas['AddLineRequest'];
