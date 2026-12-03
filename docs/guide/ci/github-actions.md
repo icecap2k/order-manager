@@ -2,8 +2,8 @@
 
 > **Objetivo de esta página:** entender, línea a línea, `.github/workflows/ci.yml`: qué pasa en GitHub cada vez que subes código, cómo se prueban en paralelo los cuatro proyectos y cómo se publican las imágenes Docker.
 
-::: warning Este fichero todavía no se ha ejecutado en GitHub
-El repositorio es solo local, sin remoto. Lo que sí se comprobó en la máquina: que el YAML se parsea y tiene los seis jobs con sus dependencias, y que los comandos de los jobs de Python y Angular funcionan (18 tests de `pytest`; los tipos generados están al día). Las versiones de las *actions* (`@v4`, `@v5`, `@v6`) y los pasos de Docker solo se confirmarán en la primera ejecución real.
+::: tip Ya se ha ejecutado en GitHub
+Tras subir el repositorio (privado) a GitHub, la primera ejecución terminó con **todos los jobs en verde**, sin necesidad de ajustar nada. Lo que **no** se ha probado aún es el job `publish-images`, que solo corre con una etiqueta `v*`.
 :::
 
 ## Qué son CI y CD
@@ -135,7 +135,7 @@ git push origin v1.0.0
 
 ## Lo que este workflow no hace
 
-- **No se ha ejecutado todavía** (ver el aviso del principio): puede necesitar ajustes en la primera ejecución real.
+- **El job `publish-images` no se ha ejecutado todavía:** solo corre al subir una etiqueta `v*`, y por tanto la publicación en ghcr.io está sin probar.
 - **No despliega en ningún servidor.** Publica imágenes; llevarlas a producción (un servidor, Kubernetes...) sería otro paso.
 - **No ejecuta los tests antes de construir las imágenes de publicación** en el mismo job: se apoya en `needs`, es decir, en que los jobs previos ya pasaron **para ese mismo commit**.
 - **Las versiones de las actions no están fijadas por hash.** Usar `@v4` acepta cualquier 4.x futura; en entornos exigentes se fija al hash del commit.
