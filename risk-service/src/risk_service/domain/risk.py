@@ -9,7 +9,7 @@ from enum import StrEnum
 
 HIGH_TOTAL = Decimal("10000")
 MEDIUM_TOTAL = Decimal("1000")
-BULK_QUANTITY = 100
+BULK_QUANTITY = 101
 MANY_LINES = 10
 
 
