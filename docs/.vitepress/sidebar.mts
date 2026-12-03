@@ -87,6 +87,12 @@ export const sidebar: DefaultTheme.Sidebar = [
     ]
   },
   {
+    text: '10 · CI/CD',
+    items: [
+      { text: 'GitHub Actions: el fichero de CI/CD', link: '/guide/ci/github-actions' }
+    ]
+  },
+  {
     text: 'Apéndices',
     items: [
       { text: 'Glosario Java ↔ TypeScript', link: '/guide/apendices/glosario' },

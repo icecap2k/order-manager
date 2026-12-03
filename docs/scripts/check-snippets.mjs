@@ -73,6 +73,7 @@ const groups = [
       ...walk(path.join(repoRoot, 'backend/src/main'), (f) => /\.(java|properties)$/.test(f)),
       path.join(repoRoot, 'backend/pom.xml'),
       path.join(repoRoot, 'docker-compose.yml'),
+      path.join(repoRoot, '.github/workflows/ci.yml'),
       ...walk(path.join(repoRoot, 'risk-service/src'), (f) => f.endsWith('.py') && fs.statSync(f).size > 0),
       ...walk(path.join(repoRoot, 'frontend/src'), (f) => f.endsWith('.ts') && !/\.spec\.ts$|testing\.ts$|\.d\.ts$/.test(f)),
       path.join(repoRoot, 'frontend/proxy.conf.js'),

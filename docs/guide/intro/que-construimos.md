@@ -118,7 +118,8 @@ Seguimos el orden en que se construyó el proyecto:
 7. [**Servicio Python**](/guide/servicio-python/risk-service): un servicio FastAPI y el cliente Java que lo llama.
 8. [**Frontend Angular**](/guide/angular/proyecto-y-api): lista, detalle, formulario reactivo y sus tests.
 9. [**Integración**](/guide/integracion/contrato): el contrato OpenAPI compartido y Docker Compose con los cuatro servicios.
-10. **Apéndices:** el [glosario](/guide/apendices/glosario), los [incidentes y lecciones](/guide/apendices/incidentes) y las [preguntas de repaso](/guide/apendices/preguntas-de-repaso).
+10. [**CI/CD**](/guide/ci/github-actions): el workflow de GitHub Actions, línea a línea.
+11. **Apéndices:** el [glosario](/guide/apendices/glosario), los [incidentes y lecciones](/guide/apendices/incidentes) y las [preguntas de repaso](/guide/apendices/preguntas-de-repaso).
 
 ## Para comprobar lo que has entendido
 
