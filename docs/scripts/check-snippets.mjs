@@ -36,10 +36,16 @@ const errors = []
 const shown = new Map() // fichero absoluto -> Set de líneas (1-based) que se muestran
 const pages = walk(docsRoot, (f) => f.endsWith('.md'))
 for (const page of pages) {
+  let inFence = false
   fs.readFileSync(page, 'utf8').split('\n').forEach((text, i) => {
+    const where = `${path.relative(docsRoot, page)}:${i + 1}`
+    if (/^\s*```/.test(text)) inFence = !inFence
+    // Vue interpreta {{ ... }} en el texto de la página (y en el código en línea): la deja en blanco al renderizar.
+    if (!inFence && !page.includes('node_modules') && /\{\{/.test(text) && !text.includes('v-pre')) {
+      errors.push(`${where} contiene "{{": Vue lo interpreta y la página sale vacía; reescríbelo sin llaves dobles`)
+    }
     const m = DIRECTIVE.exec(text)
     if (!m) return
-    const where = `${path.relative(docsRoot, page)}:${i + 1}`
     const file = path.resolve(docsRoot, m[1])
     if (!file.startsWith(repoRoot + path.sep)) return errors.push(`${where} ruta fuera del repositorio: ${m[1]}`)
     if (!fs.existsSync(file)) return errors.push(`${where} no existe el fichero: ${m[1]}`)
