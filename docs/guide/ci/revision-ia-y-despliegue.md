@@ -2,8 +2,8 @@
 
 > **Objetivo de esta página:** entender los dos workflows que completan el pipeline: un **revisor con IA** que puede rechazar un pull request si incumple unas reglas, y un **botón de despliegue** que publica esta guía en GitHub Pages tras una aprobación manual.
 
-::: warning Estado de la verificación
-Lo que está comprobado en local: la sintaxis del script y de los dos YAML, el parseo del veredicto con una respuesta simulada y la construcción de la guía con la base de Pages. Lo que **solo se puede comprobar en GitHub** (llamada real a la API de Gemini, rechazo de un PR, aprobación y publicación en Pages) se anota en la sección final cuando se ejecute.
+::: tip Verificado en GitHub (17 de diciembre de 2026)
+Los tres comportamientos se han ejecutado de verdad; no son solo teoría. El detalle está en la sección "Resultados reales" al final.
 :::
 
 ::: danger Un error de diseño real: el proveedor desapareció
@@ -79,7 +79,7 @@ Un check en rojo solo avisa. Lo que impide fusionar es la regla de la rama `main
 - **L57:** `deploy-pages` publica el artefacto y devuelve la URL.
 
 ::: tip Las acciones de terceros
-`actions/upload-pages-artifact@v3` y `actions/deploy-pages@v4` son de GitHub, pero conviene confirmar la versión vigente al ejecutarlo por primera vez.
+`actions/upload-pages-artifact@v3` y `actions/deploy-pages@v4` son de GitHub y funcionaron en la primera ejecución real.
 :::
 
 ## Qué hay que configurar en GitHub (no está en el código)
@@ -91,3 +91,16 @@ Un check en rojo solo avisa. Lo que impide fusionar es la regla de la rama `main
 | Secret `GEMINI_API_KEY` | Settings, Secrets and variables, Actions | la clave de la API de Gemini (plan gratuito) |
 | Require status checks (incluye `Revisión con IA`) | Settings, Rules | que el rechazo bloquee la fusión |
 | Aprobación para PRs de forks | Settings, Actions, General | que un desconocido no consuma tu cuota |
+
+## Resultados reales
+
+| Prueba | Resultado |
+|---|---|
+| PR limpio (el que añadió estos ficheros) | El revisor respondió `approve` y comentó el veredicto en el PR. |
+| PR con credenciales inventadas en el código | El revisor respondió `reject` con dos infracciones BLOQUEANTES: la regla 1 (credenciales) y la regla 3 (lógica sin test). El check `Revisión con IA` quedó en rojo; Backend y Python seguían en verde, porque los tests no detectan un secreto en el código. |
+| Despliegue | Run workflow, el job de publicación quedó en espera, se aprobó `production` y la guía quedó publicada. |
+
+Dos cosas que salieron mal por el camino y que conviene recordar:
+
+- **El primer run con Gemini falló** porque el secret se creó *después* de lanzarse. Un secret nuevo no llega a ejecuciones ya empezadas: hay que relanzar el job. El "falla cerrado" del script lo dejó claro en lugar de aprobar en silencio.
+- **Lo que no demuestra esta prueba:** que el rechazo *bloquee la fusión*. Eso depende de que `Revisión con IA` esté marcado como check obligatorio en la regla de `main`; es un ajuste de GitHub, no de este repositorio.
