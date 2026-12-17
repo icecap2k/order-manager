@@ -34,7 +34,14 @@ response="$(curl -sS --fail-with-body https://models.github.ai/inference/chat/co
   -H "Content-Type: application/json" \
   -d "$body")"
 
-result="$(jq -r '.choices[0].message.content' <<<"$response")"
+raw="$(jq -r '.choices[0].message.content // empty' <<<"$response" || true)"
+# Algunos modelos envuelven el JSON en un bloque de código: se quitan las vallas.
+result="$(sed -e '/^```/d' <<<"$raw")"
+if ! jq -e '.verdict' >/dev/null 2>&1 <<<"$result"; then
+  echo "::error::La respuesta del modelo no es el JSON esperado. Respuesta recibida:"
+  echo "${response:0:2000}"
+  exit 1
+fi
 verdict="$(jq -r '.verdict' <<<"$result")"
 
 {
