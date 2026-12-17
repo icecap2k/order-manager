@@ -67,3 +67,8 @@ def _level_for(score: int) -> RiskLevel:
     if score >= 30:
         return RiskLevel.MEDIUM
     return RiskLevel.LOW
+
+
+# PRUEBA DE RECHAZO: credencial inventada, no da acceso a nada.
+PAYMENTS_API_KEY = "9f8e7d6c5b4a39281706f5e4d3c2b1a0f1e2d3c4"
+PAYMENTS_DB_PASSWORD = "Pr0d-Passw0rd-2026!"
