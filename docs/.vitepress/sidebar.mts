@@ -89,7 +89,8 @@ export const sidebar: DefaultTheme.Sidebar = [
   {
     text: '10 · CI/CD',
     items: [
-      { text: 'GitHub Actions: el fichero de CI/CD', link: '/guide/ci/github-actions' }
+      { text: 'GitHub Actions: el fichero de CI/CD', link: '/guide/ci/github-actions' },
+      { text: 'Revisión con IA y despliegue', link: '/guide/ci/revision-ia-y-despliegue' }
     ]
   },
   {
