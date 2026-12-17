@@ -15,7 +15,9 @@ const LANGUAGES: Record<string, string> = {
   '.yaml': 'yaml',
   '.py': 'python',
   '.ts': 'typescript',
-  '.json': 'json'
+  '.json': 'json',
+  '.sh': 'bash',
+  '.md': 'markdown'
 }
 
 /**
@@ -57,6 +59,8 @@ function expandSlice(rel: string, fromText: string, toText: string | undefined, 
 
 export default defineConfig({
   lang: 'es',
+  // En GitHub Pages la guía vive en /order-manager/; en local, en la raíz.
+  base: process.env.DOCS_BASE ?? '/',
   title: 'Order Manager, paso a paso',
   description: 'Aprende Java, Spring Boot y DDD construyendo un backend real, línea a línea.',
   cleanUrls: true,

@@ -1,0 +1,43 @@
+# Revisión con IA de cada pull request.
+# Un modelo (GitHub Models) compara el diff con .github/review-guidelines.md.
+# Si hay una infracción BLOQUEANTE el job falla; con la regla de la rama main
+# ("Require status checks") eso impide fusionar.
+
+name: AI review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ai-review-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  models: read
+
+jobs:
+  review:
+    name: Revisión con IA
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Revisar el diff contra las reglas
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash .github/scripts/ai-review.sh
+
+      # Deja el resultado como comentario del PR, también cuando el job falla.
+      - name: Comentar en el PR
+        if: always() && hashFiles('review.md') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr comment ${{ github.event.pull_request.number }} --body-file review.md
