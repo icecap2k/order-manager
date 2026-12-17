@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# Revisor con IA: envía el diff del PR y las reglas a GitHub Models y falla si hay una
-# infracción BLOQUEANTE. Entradas por entorno: GITHUB_TOKEN, BASE_SHA, HEAD_SHA, MODEL.
+# Revisor con IA: envía el diff del PR y las reglas a la API de Gemini (endpoint compatible
+# con OpenAI) y falla si hay una infracción BLOQUEANTE.
+# Entradas por entorno: GEMINI_API_KEY, BASE_SHA, HEAD_SHA, MODEL.
 set -euo pipefail
 
-MODEL="${MODEL:-openai/gpt-4.1}"
+MODEL="${MODEL:-gemini-3.5-flash-lite}"
 MAX_CHARS=60000
+
+# Falla cerrado: sin clave (p. ej. un PR desde un fork) no se puede revisar, y no se aprueba.
+if [ -z "${GEMINI_API_KEY:-}" ]; then
+  echo "::error::Falta GEMINI_API_KEY: no se puede hacer la revisión con IA."
+  exit 1
+fi
 
 diff="$(git diff "$BASE_SHA...$HEAD_SHA" -- . ':!*package-lock.json' ':!*schema.d.ts' ':!contract/openapi.json' | head -c "$MAX_CHARS")"
 if [ -z "$diff" ]; then
@@ -25,12 +32,11 @@ $diff"
 
 body="$(jq -n --arg model "$MODEL" --arg sys "$system_prompt" --arg usr "$user_prompt" '{
   model: $model, temperature: 0,
-  response_format: {type: "json_object"},
   messages: [{role: "system", content: $sys}, {role: "user", content: $usr}]
 }')"
 
-response="$(curl -sS --fail-with-body https://models.github.ai/inference/chat/completions \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
+response="$(curl -sS --fail-with-body https://generativelanguage.googleapis.com/v1beta/openai/chat/completions \
+  -H "Authorization: Bearer $GEMINI_API_KEY" \
   -H "Content-Type: application/json" \
   -d "$body")"
 

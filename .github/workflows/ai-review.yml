@@ -1,5 +1,5 @@
 # Revisión con IA de cada pull request.
-# Un modelo (GitHub Models) compara el diff con .github/review-guidelines.md.
+# Un modelo (Gemini) compara el diff con .github/review-guidelines.md.
 # Si hay una infracción BLOQUEANTE el job falla; con la regla de la rama main
 # ("Require status checks") eso impide fusionar.
 
@@ -16,7 +16,6 @@ concurrency:
 permissions:
   contents: read
   pull-requests: write
-  models: read
 
 jobs:
   review:
@@ -29,7 +28,7 @@ jobs:
 
       - name: Revisar el diff contra las reglas
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: bash .github/scripts/ai-review.sh
